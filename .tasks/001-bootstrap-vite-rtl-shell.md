@@ -1,5 +1,6 @@
 ---
 dependencies: []
+status: done
 tags:
   - frontend
   - vite
