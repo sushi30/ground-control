@@ -1,0 +1,51 @@
+id: unknown-crisis-v1
+title: "אני לא בטוח/ה מה קורה"
+locale: he-IL
+startNodeId: immediate-danger
+
+nodes:
+  immediate-danger:
+    type: question
+    title: "האם קיימת סכנה מיידית?"
+    body: "לדוגמה: נשק, אלימות פעילה, אובדן הכרה, קושי נשימתי, או איום אובדני מיידי."
+    options:
+      - label: "כן"
+        nextNodeId: emergency-action
+      - label: "לא"
+        nextNodeId: reduce-stimulation
+
+  emergency-action:
+    type: action
+    title: "פעל/י עכשיו"
+    body: "התקשר/י מיד לשירותי חירום. אל תשאיר/י את האדם לבד אם ניתן להישאר בבטחה."
+    priority: critical
+    sayThis:
+      - "אני נשאר/ת איתך עכשיו. אנחנו מזעיקים עזרה."
+    doThis:
+      - "התקשר/י לשירותי חירום."
+      - "הרחק/י אנשים אחרים אם אפשר לעשות זאת בבטחה."
+    avoidThis:
+      - "אל תתווכח/י או תאיים/י."
+    actions:
+      - label: "חייג/י 100"
+        href: "tel:100"
+      - label: "חייג/י 101"
+        href: "tel:101"
+    nextNodeId: wait-for-help
+
+  reduce-stimulation:
+    type: action
+    title: "הפחתת עומס מיידית"
+    body: "דבר/י בקול רגוע. הרחיק/י קהל וגירויים. שאל/י שאלה אחת פשוטה בכל פעם."
+    priority: normal
+    nextNodeId: monitor
+
+  wait-for-help:
+    type: terminal
+    title: "המשך/י עד לקבלת עזרה"
+    body: "המשך/י לעקוב אחרי המצב ופעל/י לפי הנחיות אנשי המקצוע."
+
+  monitor:
+    type: terminal
+    title: "המשך/י להשגיח"
+    body: "אם מופיעה סכנה מיידית, חזור/י לשלב החירום."
