@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: ground-control:local
+    container_name: ground-control
+    restart: unless-stopped
+    networks:
+      - laptop-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ground-control.rule=Host(`${GROUND_CONTROL_DOMAIN:?set GROUND_CONTROL_DOMAIN}`)"
+      - "traefik.http.routers.ground-control.entrypoints=websecure"
+      - "traefik.http.services.ground-control.loadbalancer.server.port=8080"
+
+networks:
+  laptop-network:
+    external: true

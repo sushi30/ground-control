@@ -4,7 +4,6 @@ dependencies:
 status: todo
 tags:
   - deployment
-  - docker
   - static-hosting
   - homelab
   - vite
@@ -15,16 +14,16 @@ effort: medium
 
 ## Goal
 
-Prepare static hosting infrastructure as soon as the Vite app exists so deployment does not become a blocker when the first protocol runner is ready.
+Prepare a static-file deployment path as soon as the Vite app exists so deployment does not become a blocker when the first protocol runner is ready.
 
 ## Scope
 
-- Add a production build path for the Vite app.
-- Add a multi-stage Dockerfile that builds the app and serves `dist/` from a static web server.
-- Add static server config for SPA-safe refresh behavior.
-- Add a minimal `docker-compose.yml` or deployment compose file suitable for the homelab host.
-- Document required domain, port, and reverse-proxy values that must be filled in for the actual environment.
-- Verify the container serves the built app locally.
+- Confirm the production build path for the Vite app produces static files in `dist/`.
+- Add a multi-stage Dockerfile that builds the Vite app and copies `dist/` into a Caddy image.
+- Add Caddy static-file serving config and a homelab compose file that sits behind Traefik.
+- Document the Traefik/Caddy/static-file hosting assumptions, including SPA-safe refresh behavior.
+- Document required domain and Traefik values that must be filled in for the actual environment.
+- Verify the static build succeeds locally.
 
 ## Out Of Scope
 
@@ -32,23 +31,27 @@ Prepare static hosting infrastructure as soon as the Vite app exists so deployme
 - Public DNS changes.
 - Secret management.
 - Analytics, auth, or backend services.
+- Backend app process.
 - Production hardening beyond a review prototype.
 
 ## Suggested Files
 
 - `Dockerfile`
-- `nginx.conf` or `Caddyfile`
-- `docker-compose.yml`
+- `.dockerignore`
+- `deploy/Caddyfile`
+- `deploy/docker-compose.yml`
+- `deploy/.env.example`
 - `docs/deployment.md`
 
 ## Acceptance Criteria
 
 - `npm run build` produces `dist/`.
-- `docker build` succeeds.
-- The built container serves the app locally.
-- Browser refresh works for any client-side route used by the app.
-- Deployment instructions identify the exact remaining homelab values needed.
-- The static server does not require a backend app process.
+- `docker build` succeeds and produces an image containing the built static files.
+- Caddy serves the built static files and provides SPA fallback behavior.
+- Traefik can route the public review hostname to Caddy through labels on the shared homelab network.
+- Deployment instructions identify the exact remaining homelab and Traefik values needed.
+- Browser refresh behavior for future client-side routes is documented for the static serving layer.
+- The deployment path does not require a backend app process.
 
 ## Notes
 
