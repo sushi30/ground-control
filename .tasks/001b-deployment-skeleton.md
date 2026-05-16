@@ -1,6 +1,7 @@
 ---
 dependencies:
   - 001-bootstrap-vite-rtl-shell
+status: todo
 tags:
   - deployment
   - docker

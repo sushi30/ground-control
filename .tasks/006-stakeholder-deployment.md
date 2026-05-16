@@ -2,6 +2,7 @@
 dependencies:
   - 001b-deployment-skeleton
   - 003-protocol-runner
+status: todo
 tags:
   - deployment
   - homelab

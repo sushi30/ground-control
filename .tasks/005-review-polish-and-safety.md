@@ -2,6 +2,7 @@
 dependencies:
   - 003-protocol-runner
   - 004-reviewer-mode
+status: todo
 tags:
   - polish
   - accessibility
