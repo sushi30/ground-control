@@ -1,7 +1,7 @@
 ---
 dependencies:
   - 001-bootstrap-vite-rtl-shell
-status: todo
+status: in-progress
 tags:
   - deployment
   - static-hosting

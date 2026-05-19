@@ -1,8 +1,17 @@
 :8080 {
   root * /srv
-  try_files {path} /index.html
-  file_server
   encode zstd gzip
+
+  @mocks path /mocks /mocks/*
+  handle @mocks {
+    try_files {path} {path}/index.html
+    file_server
+  }
+
+  handle {
+    try_files {path} /index.html
+    file_server
+  }
 
   header {
     X-Content-Type-Options nosniff

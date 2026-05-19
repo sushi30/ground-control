@@ -8,6 +8,7 @@
 ## Working rules
 - Treat `.tasks/README.md` as the task order and MVP guardrails source of truth.
 - Put plans in `.plans`.
+- Tasks may reference a specific plan with a `plan:` frontmatter key.
 - When working a task, set its status to `in-progress`; when finished, set it to `done`; use `blocked` only when something external stops progress.
 - This repo is a static client only: no backend, accounts, database, analytics, or personal data collection.
 - Deployment target is static hosting/container serving of built files; keep changes compatible with `vite build` output.

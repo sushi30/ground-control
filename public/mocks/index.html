@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Protocol UX Mock</title>
+  <style>
+    :root {
+      --bg: #f7f8f5;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f3;
+      --primary: #2e6f6d;
+      --text: #1e2933;
+      --muted: #67737f;
+      --line: #dbe3df;
+      --warning: #b7791f;
+      --warning-bg: #fff7e8;
+      --critical: #c44536;
+      --critical-bg: #fff1ef;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: "Segoe UI", Arial, "Noto Sans Hebrew", sans-serif;
+      background: radial-gradient(circle at top left, rgba(46,111,109,0.12), transparent 34%), var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+    }
+
+    input[type="radio"] { display: none; }
+
+    .stage {
+      width: min(1120px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 390px 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .notes {
+      direction: ltr;
+      text-align: left;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .notes h1 {
+      color: var(--text);
+      font-size: 32px;
+      line-height: 1.1;
+      margin: 0 0 16px;
+      letter-spacing: -0.025em;
+    }
+
+    .phone {
+      width: 390px;
+      height: 760px;
+      background: var(--surface);
+      border: 1px solid rgba(30,41,51,0.08);
+      border-radius: 38px;
+      box-shadow: 0 18px 50px rgba(30, 41, 51, 0.12);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      padding: 28px 22px 112px;
+      opacity: 0;
+      transform: translateX(-24px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      pointer-events: none;
+      overflow-y: auto;
+      background: white;
+    }
+
+    #s0:checked ~ .stage .screen-0,
+    #s1:checked ~ .stage .screen-1,
+    #s2:checked ~ .stage .screen-2,
+    #s3:checked ~ .stage .screen-3,
+    #s4:checked ~ .stage .screen-4,
+    #s5:checked ~ .stage .screen-5 {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .topbar {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .brand {
+      font-weight: 750;
+      color: var(--primary);
+    }
+
+    .back {
+      display: inline-flex;
+      padding: 8px 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .hero-space { height: 92px; }
+
+    .eyebrow {
+      font-size: 15px;
+      font-weight: 750;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    h1, h2 {
+      margin: 0;
+      color: var(--text);
+      letter-spacing: -0.018em;
+    }
+
+    h1 {
+      font-size: 34px;
+      line-height: 1.12;
+      margin-bottom: 14px;
+      font-weight: 760;
+    }
+
+    .question {
+      font-size: 30px;
+      line-height: 1.18;
+      margin-bottom: 12px;
+      font-weight: 760;
+    }
+
+    .body {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.55;
+      margin: 0 0 28px;
+      font-weight: 400;
+    }
+
+    .helper {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+      margin: 18px 0 30px;
+    }
+
+    .button-stack {
+      display: grid;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .choice,
+    .primary,
+    .secondary {
+      width: 100%;
+      min-height: 60px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      font-size: 18px;
+      font-weight: 750;
+      cursor: pointer;
+      padding: 16px 18px;
+      text-align: center;
+      display: grid;
+      place-items: center;
+      transition: transform 120ms ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .choice {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 6px 18px rgba(30,41,51,0.04);
+    }
+
+    .choice:active,
+    .primary:active,
+    .secondary:active { transform: scale(0.985); }
+
+    .primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 12px 28px rgba(46,111,109,0.28);
+    }
+
+    .secondary {
+      background: white;
+      color: var(--primary);
+      border-color: rgba(46,111,109,0.35);
+    }
+
+    .sticky {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 16px 22px 24px;
+      background: linear-gradient(to top, rgba(255,255,255,1) 76%, rgba(255,255,255,0));
+      z-index: 3;
+    }
+
+    .widget-stack {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .widget {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 22px rgba(30,41,51,0.045);
+    }
+
+    .widget.primary-action {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .widget.warning {
+      background: var(--warning-bg);
+      border-color: rgba(183,121,31,0.38);
+    }
+
+    .widget.critical {
+      background: var(--critical-bg);
+      border-color: rgba(196,69,54,0.35);
+    }
+
+    .widget-label {
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .primary-action .widget-label { color: rgba(255,255,255,0.78); }
+    .warning .widget-label { color: var(--warning); }
+    .critical .widget-label { color: var(--critical); }
+
+    .widget-text {
+      font-size: 22px;
+      line-height: 1.34;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .script {
+      font-size: 24px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .resource-link {
+      margin-top: 22px;
+      display: inline-flex;
+      color: var(--primary);
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .screen-dots {
+      direction: ltr;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: #cfd8d4;
+      cursor: pointer;
+      transition: width 160ms ease, background 160ms ease;
+    }
+
+    #s0:checked ~ .stage .dot-0,
+    #s1:checked ~ .stage .dot-1,
+    #s2:checked ~ .stage .dot-2,
+    #s3:checked ~ .stage .dot-3,
+    #s4:checked ~ .stage .dot-4,
+    #s5:checked ~ .stage .dot-5 {
+      background: var(--primary);
+      width: 22px;
+    }
+
+    .caption {
+      direction: ltr;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+
+    @media (max-width: 980px) {
+      body { padding: 16px; }
+      .stage { grid-template-columns: 1fr; justify-items: center; }
+      .notes { display: none; }
+      .phone { width: min(390px, 100%); height: min(760px, calc(100vh - 32px)); }
+    }
+  </style>
+</head>
+<body>
+  <input id="s0" name="screen" type="radio" checked>
+  <input id="s1" name="screen" type="radio">
+  <input id="s2" name="screen" type="radio">
+  <input id="s3" name="screen" type="radio">
+  <input id="s4" name="screen" type="radio">
+  <input id="s5" name="screen" type="radio">
+
+  <main class="stage">
+    <aside class="notes">
+      <h1>Modern, snappy crisis protocol UI</h1>
+      <p><strong>Direction:</strong> operational calm, minimal branding, RTL Hebrew, mobile-first.</p>
+      <p><strong>Interaction:</strong> one decision at a time, large stacked choices, immediate commit, subtle slide transition, sticky bottom CTA.</p>
+      <p><strong>Widgets:</strong> expert-defined statement roles rendered as reusable visual modules.</p>
+    </aside>
+
+    <section>
+      <div class="phone" aria-label="Mobile prototype">
+        <section class="screen screen-0">
+          <div class="topbar"><div class="brand">כלי הנחיה</div></div>
+          <div class="hero-space"></div>
+          <div class="eyebrow">הנחיה מיידית</div>
+          <h1>עוזרים למישהו עכשיו?</h1>
+          <p class="body">קבלו הדרכה קצרה וברורה, שלב אחר שלב, שפותחה עם אנשי מקצוע בבריאות הנפש.</p>
+          <a class="resource-link" href="#">מידע נוסף ומשאבים</a>
+          <div class="sticky"><label class="primary" for="s1">התחל עכשיו</label></div>
+        </section>
+
+        <section class="screen screen-1">
+          <div class="topbar"><label class="back" for="s0">חזרה</label><span>שלב 1 מתוך 4</span></div>
+          <div class="eyebrow">בדיקת בטיחות</div>
+          <h2 class="question">האם האדם נמצא בסכנה מיידית?</h2>
+          <p class="body">בחרו את האפשרות הקרובה ביותר למה שקורה עכשיו.</p>
+          <div class="button-stack">
+            <label class="choice" for="s4">כן, נדרשת עזרה מיידית</label>
+            <label class="choice" for="s2">לא, המשך הערכה</label>
+          </div>
+        </section>
+
+        <section class="screen screen-2">
+          <div class="topbar"><label class="back" for="s1">חזרה</label><span>שלב 2 מתוך 4</span></div>
+          <div class="eyebrow">בדיקת בטיחות</div>
+          <h2 class="question">האם האדם מגיב כשמדברים אליו?</h2>
+          <div class="helper">לדוגמה: עונה בקול, יוצר קשר עין, או מגיב בצורה נראית לעין.</div>
+          <div class="button-stack">
+            <label class="choice" for="s3">כן</label>
+            <label class="choice" for="s4">לא</label>
+            <label class="choice" for="s3">לא בטוח</label>
+          </div>
+        </section>
+
+        <section class="screen screen-3">
+          <div class="topbar"><label class="back" for="s2">חזרה</label><span>שלב 3 מתוך 4</span></div>
+          <div class="eyebrow">פעולה</div>
+          <h2 class="question">בצעו את הפעולה הבאה</h2>
+          <div class="widget-stack">
+            <article class="widget primary-action"><div class="widget-label">עשו עכשיו</div><div class="widget-text">הישארו ליד האדם.</div></article>
+            <article class="widget"><div class="widget-label">אמרו</div><div class="script">״אני כאן איתך.״</div></article>
+            <article class="widget warning"><div class="widget-label">הימנעו מלומר</div><div class="widget-text">״תירגע.״</div></article>
+          </div>
+          <div class="sticky"><label class="primary" for="s5">המשך</label></div>
+        </section>
+
+        <section class="screen screen-4">
+          <div class="topbar"><span></span><span>שלב 2 מתוך 4</span></div>
+          <div class="eyebrow" style="color: var(--critical);">פעולה מיידית</div>
+          <h2 class="question">פעלו עכשיו, בצורה רגועה וברורה</h2>
+          <div class="widget-stack">
+            <article class="widget critical"><div class="widget-label">חשוב</div><div class="widget-text">אל תשאירו את האדם לבד.</div></article>
+            <article class="widget primary-action"><div class="widget-label">עשו עכשיו</div><div class="widget-text">פנו לעזרה מיידית לפי ההנחיות המקומיות.</div></article>
+          </div>
+          <div class="sticky"><label class="primary" for="s5">סיימתי פעולה זו</label></div>
+        </section>
+
+        <section class="screen screen-5">
+          <div class="topbar"><span></span><span>שלב 4 מתוך 4</span></div>
+          <div class="eyebrow">סיום</div>
+          <h2 class="question">השלב המיידי הושלם</h2>
+          <p class="body">המשיכו להיות בקרבת האדם ופנו לגורם מקצועי מתאים להמשך ליווי.</p>
+          <a class="resource-link" href="#">משאבים והמשך קריאה</a>
+          <div class="sticky"><label class="secondary" for="s0">התחל מחדש</label></div>
+        </section>
+      </div>
+
+      <div class="screen-dots" aria-hidden="true">
+        <label class="dot dot-0" for="s0"></label>
+        <label class="dot dot-1" for="s1"></label>
+        <label class="dot dot-2" for="s2"></label>
+        <label class="dot dot-3" for="s3"></label>
+        <label class="dot dot-4" for="s4"></label>
+        <label class="dot dot-5" for="s5"></label>
+      </div>
+      <div class="caption">Standalone clickable prototype. Open in browser for best fidelity.</div>
+    </section>
+
+    <aside class="notes">
+      <h1>Design decisions shown</h1>
+      <p><strong>Home:</strong> one calm framing screen plus resource exit.</p>
+      <p><strong>Questions:</strong> large stacked answer buttons, no radio-confirm step.</p>
+      <p><strong>Actions:</strong> modular widgets for “do now”, “say”, “avoid”, and “important”.</p>
+      <p><strong>Critical:</strong> semantic emphasis without panic-heavy UI.</p>
+    </aside>
+  </main>
+</body>
+</html>

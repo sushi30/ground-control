@@ -1,7 +1,7 @@
 ---
 dependencies:
   - 002-protocol-schema-and-sample
-status: todo
+status: in-progress
 tags:
   - protocol-runner
   - deterministic-flow
