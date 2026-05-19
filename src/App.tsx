@@ -32,17 +32,17 @@ function App() {
   return (
     <AppShell>
       {screen === 'home' ? (
-        <section className="flex w-full flex-col justify-between gap-8 rounded-[2rem] bg-white px-5 py-6 shadow-xl shadow-slate-200/80 sm:px-8 sm:py-8">
-          <div className="space-y-6">
-            <div className="inline-flex min-h-11 items-center rounded-full bg-teal-50 px-4 text-sm font-bold text-teal-800">
+        <section className="flex min-h-full w-full flex-col justify-between gap-8 pb-2">
+          <div className="space-y-7 pt-16">
+            <div className="text-[15px] font-bold text-[var(--gc-primary)]">
               מצב ליווי בעברית, מימין לשמאל
             </div>
 
             <div className="space-y-4">
-              <h1 className="text-4xl font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">
+              <h1 className="text-[34px] font-bold leading-[1.12] tracking-[-0.018em] text-[var(--gc-text)]">
                 עוזרים לך להישאר רגוע/ה בזמן שמישהו צריך אותך.
               </h1>
-              <p className="text-lg leading-8 text-slate-600">
+              <p className="text-lg leading-[1.55] text-[var(--gc-muted)]">
                 מסך פתיחה סטטי ובטוח לתרגול זרימת סיוע ראשונית, בלי התחברות,
                 בלי איסוף פרטים ובלי קריאות שרת.
               </p>
@@ -51,14 +51,14 @@ function App() {
 
           <div className="space-y-3">
             <button
-              className="flex min-h-16 w-full items-center justify-center rounded-3xl bg-teal-800 px-6 py-4 text-xl font-black text-white shadow-lg shadow-teal-900/25 transition hover:bg-teal-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+              className="flex min-h-[60px] w-full items-center justify-center rounded-[18px] border border-[var(--gc-primary)] bg-[var(--gc-primary)] px-[18px] py-4 text-lg font-bold text-white shadow-[0_12px_28px_rgba(46,111,109,0.28)] transition hover:bg-[var(--gc-primary-dark)] active:scale-[0.985] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
               type="button"
               onClick={() => startProtocol('live')}
             >
               אני עוזר/ת למישהו עכשיו
             </button>
             <button
-              className="flex min-h-14 w-full items-center justify-center rounded-3xl border border-slate-200 bg-slate-50 px-6 py-4 text-lg font-bold text-slate-800 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200"
+              className="flex min-h-[60px] w-full items-center justify-center rounded-[18px] border border-[rgba(46,111,109,0.35)] bg-white px-[18px] py-4 text-lg font-bold text-[var(--gc-primary)] transition hover:bg-[var(--gc-surface-soft)] active:scale-[0.985] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
               type="button"
               onClick={() => startProtocol('practice')}
             >
@@ -96,17 +96,17 @@ function ProtocolRunner({ protocol, mode, onExit }: ProtocolRunnerProps) {
   }
 
   return (
-    <section className="flex w-full flex-col gap-6 rounded-[2rem] bg-white px-5 py-6 shadow-xl shadow-slate-200/80 sm:px-8 sm:py-8">
-      <div className="flex items-center justify-between gap-3">
+    <section className="flex min-h-full w-full flex-col gap-6 pb-2">
+      <div className="flex min-h-9 items-center justify-between gap-3 text-sm font-semibold text-[var(--gc-muted)]">
         <button
-          className="min-h-11 rounded-full bg-slate-100 px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200"
+          className="inline-flex min-h-9 items-center rounded-full px-0 py-2 text-sm font-semibold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)] focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200"
           type="button"
           onClick={onExit}
         >
           חזרה למסך הבית
         </button>
         <button
-          className="min-h-11 rounded-full bg-teal-50 px-4 text-sm font-bold text-teal-800 transition hover:bg-teal-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+          className="inline-flex min-h-9 items-center rounded-full px-0 py-2 text-sm font-semibold text-[var(--gc-primary)] transition hover:text-[var(--gc-primary-dark)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
           type="button"
           onClick={restart}
         >
@@ -115,16 +115,16 @@ function ProtocolRunner({ protocol, mode, onExit }: ProtocolRunnerProps) {
       </div>
 
       <div className="space-y-2">
-        <p className="text-sm font-black uppercase tracking-[0.2em] text-teal-700">
+        <p className="text-[15px] font-bold text-[var(--gc-primary)]">
           {mode === 'live' ? 'התחלת ליווי' : 'מצב תרגול'}
         </p>
-        <h1 className="text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">
           {protocol.title}
         </h1>
       </div>
 
       {!currentNode ? (
-        <div className="rounded-3xl border border-red-200 bg-red-50 px-4 py-4 text-lg font-bold text-red-900">
+        <div className="rounded-[18px] border border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] px-4 py-4 text-lg font-bold text-[var(--gc-critical)]">
           חסר צומת פעיל בפרוטוקול.
         </div>
       ) : currentNode.type === 'question' ? (
@@ -155,25 +155,29 @@ function ProtocolRunner({ protocol, mode, onExit }: ProtocolRunnerProps) {
 
 function QuestionView({ node, onPick, canGoBack, onBack }: { node: QuestionNode; onPick: (nextNodeId: string) => void; canGoBack: boolean; onBack: () => void }) {
   return (
-    <div className="space-y-5">
-      <div className="space-y-3">
-        <h2 className="text-2xl font-black leading-tight text-slate-950">{node.title}</h2>
-        {node.body ? <p className="text-lg leading-8 text-slate-600">{node.body}</p> : null}
+    <div className="space-y-6">
+      <div className="space-y-4">
+        <h2 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">{node.title}</h2>
+        {node.body ? (
+          <p className="rounded-[14px] border border-[var(--gc-line)] bg-[var(--gc-surface-soft)] px-[14px] py-3 text-base leading-[1.45] text-[var(--gc-muted)]">
+            {node.body}
+          </p>
+        ) : null}
       </div>
-      <div className="grid gap-3">
+      <div className="grid gap-3 pt-1">
         {node.options.map((option) => (
           <button
             key={option.nextNodeId}
             type="button"
             onClick={() => onPick(option.nextNodeId)}
-            className="min-h-16 rounded-3xl bg-teal-800 px-5 py-4 text-right text-xl font-black text-white transition hover:bg-teal-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+            className="min-h-[60px] rounded-[18px] border border-[var(--gc-line)] bg-white px-[18px] py-4 text-center text-lg font-bold text-[var(--gc-text)] shadow-[0_6px_18px_rgba(30,41,51,0.04)] transition hover:border-[rgba(46,111,109,0.35)] active:scale-[0.985] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
           >
             {option.label}
           </button>
         ))}
       </div>
       {canGoBack ? (
-        <button className="min-h-11 rounded-full bg-slate-100 px-4 text-sm font-bold text-slate-700" type="button" onClick={onBack}>
+        <button className="min-h-11 rounded-full bg-[var(--gc-surface-soft)] px-4 text-sm font-bold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)]" type="button" onClick={onBack}>
           חזרה
         </button>
       ) : null}
@@ -183,49 +187,77 @@ function QuestionView({ node, onPick, canGoBack, onBack }: { node: QuestionNode;
 
 function ActionView({ node, onContinue, canGoBack, onBack }: { node: ActionNode; onContinue: () => void; canGoBack: boolean; onBack: () => void }) {
   const sections = [
-    ['מה להגיד', node.sayThis],
-    ['מה לשאול', node.askThis],
-    ['מה לעשות', node.doThis],
-    ['מה להימנע ממנו', node.avoidThis],
+    { label: 'עשו עכשיו', items: node.doThis, variant: 'primary' },
+    { label: 'אמרו', items: node.sayThis, variant: 'script' },
+    { label: 'שאלו', items: node.askThis, variant: 'default' },
+    { label: 'הימנעו', items: node.avoidThis, variant: 'warning' },
   ] as const
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-3 rounded-3xl bg-teal-50 px-4 py-4">
-        <h2 className="text-2xl font-black leading-tight text-teal-950">{node.title}</h2>
-        {node.body ? <p className="text-lg leading-8 text-teal-900">{node.body}</p> : null}
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <p className={`text-[15px] font-bold ${node.priority === 'critical' ? 'text-[var(--gc-critical)]' : 'text-[var(--gc-primary)]'}`}>
+          {node.priority === 'critical' ? 'פעולה מיידית' : 'פעולה'}
+        </p>
+        <h2 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">{node.title}</h2>
+        {node.body ? <p className="text-lg leading-[1.55] text-[var(--gc-muted)]">{node.body}</p> : null}
       </div>
       <div className="grid gap-3">
         {sections
-          .filter(([, items]) => items && items.length > 0)
-          .map(([label, items]) => (
-            <div key={label} className="rounded-3xl border border-slate-200 bg-white px-4 py-4">
-              <p className="text-sm font-black uppercase tracking-[0.18em] text-slate-500">{label}</p>
-              <ul className="mt-3 space-y-2 text-lg leading-8 text-slate-800">
-                {items!.map((item) => (
-                  <li key={item}>• {item}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          .filter(({ items }) => items && items.length > 0)
+          .map(({ label, items, variant }) => {
+            const isPrimary = variant === 'primary'
+            const isWarning = variant === 'warning'
+            const widgetClass = node.priority === 'critical' && isPrimary
+              ? 'border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] text-[var(--gc-text)]'
+              : isPrimary
+                ? 'border-[var(--gc-primary)] bg-[var(--gc-primary)] text-white'
+              : isWarning
+                ? 'border-[rgba(183,121,31,0.38)] bg-[var(--gc-warning-bg)] text-[var(--gc-text)]'
+                : node.priority === 'critical' && variant === 'default'
+                  ? 'border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] text-[var(--gc-text)]'
+                  : 'border-[var(--gc-line)] bg-white text-[var(--gc-text)]'
+            const labelClass = node.priority === 'critical' && isPrimary
+              ? 'text-[var(--gc-critical)]'
+              : isPrimary
+                ? 'text-white/80'
+              : isWarning
+                ? 'text-[var(--gc-warning)]'
+                : node.priority === 'critical' && variant === 'default'
+                  ? 'text-[var(--gc-critical)]'
+                  : 'text-[var(--gc-primary)]'
+
+            return (
+              <div key={label} className={`rounded-[18px] border px-4 py-4 shadow-[0_8px_22px_rgba(30,41,51,0.045)] ${widgetClass}`}>
+                <p className={`mb-2 text-[13px] font-bold ${labelClass}`}>{label}</p>
+                <ul className="space-y-3">
+                  {items!.map((item) => (
+                    <li key={item} className={variant === 'script' ? 'text-2xl font-bold leading-[1.35]' : 'text-[22px] font-bold leading-[1.34] tracking-[-0.01em]'}>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
         {node.actions?.length ? (
           <div className="grid gap-3">
             {node.actions.map((action) => (
-              <a key={action.href} className="min-h-14 rounded-3xl bg-slate-900 px-5 py-4 text-center text-lg font-bold text-white" href={action.href}>
+              <a key={action.href} className="grid min-h-[60px] place-items-center rounded-[18px] border border-[var(--gc-text)] bg-[var(--gc-text)] px-[18px] py-4 text-center text-lg font-bold text-white shadow-[0_12px_28px_rgba(30,41,51,0.18)] transition hover:bg-slate-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300" href={action.href}>
                 {action.label}
               </a>
             ))}
           </div>
         ) : null}
       </div>
-      <div className="flex gap-3">
+      <div className="flex gap-3 pt-1">
         {canGoBack ? (
-          <button className="min-h-11 rounded-full bg-slate-100 px-4 text-sm font-bold text-slate-700" type="button" onClick={onBack}>
+          <button className="min-h-11 rounded-full bg-[var(--gc-surface-soft)] px-4 text-sm font-bold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)]" type="button" onClick={onBack}>
             חזרה
           </button>
         ) : null}
         {node.nextNodeId ? (
-          <button className="min-h-11 rounded-full bg-teal-800 px-4 text-sm font-bold text-white" type="button" onClick={onContinue}>
+          <button className="min-h-11 rounded-full bg-[var(--gc-primary)] px-4 text-sm font-bold text-white shadow-[0_8px_18px_rgba(46,111,109,0.2)] transition hover:bg-[var(--gc-primary-dark)]" type="button" onClick={onContinue}>
             המשך/י
           </button>
         ) : null}
@@ -236,18 +268,19 @@ function ActionView({ node, onContinue, canGoBack, onBack }: { node: ActionNode;
 
 function TerminalView({ node, onRestart, canGoBack, onBack }: { node: TerminalNode; onRestart: () => void; canGoBack: boolean; onBack: () => void }) {
   return (
-    <div className="space-y-5">
-      <div className="space-y-3 rounded-3xl bg-slate-50 px-4 py-4">
-        <h2 className="text-2xl font-black leading-tight text-slate-950">{node.title}</h2>
-        {node.body ? <p className="text-lg leading-8 text-slate-600">{node.body}</p> : null}
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <p className="text-[15px] font-bold text-[var(--gc-primary)]">סיום</p>
+        <h2 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">{node.title}</h2>
+        {node.body ? <p className="text-lg leading-[1.55] text-[var(--gc-muted)]">{node.body}</p> : null}
       </div>
-      <div className="flex gap-3">
+      <div className="flex gap-3 pt-1">
         {canGoBack ? (
-          <button className="min-h-11 rounded-full bg-slate-100 px-4 text-sm font-bold text-slate-700" type="button" onClick={onBack}>
+          <button className="min-h-11 rounded-full bg-[var(--gc-surface-soft)] px-4 text-sm font-bold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)]" type="button" onClick={onBack}>
             חזרה
           </button>
         ) : null}
-        <button className="min-h-11 rounded-full bg-teal-800 px-4 text-sm font-bold text-white" type="button" onClick={onRestart}>
+        <button className="min-h-11 rounded-full border border-[rgba(46,111,109,0.35)] bg-white px-4 text-sm font-bold text-[var(--gc-primary)] transition hover:bg-[var(--gc-surface-soft)]" type="button" onClick={onRestart}>
           התחלה מחדש
         </button>
       </div>
