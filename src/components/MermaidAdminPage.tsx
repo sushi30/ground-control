@@ -40,6 +40,15 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
   }
 
+  const downloadHref = (href: string, filename: string) => {
+    const link = document.createElement('a')
+    link.href = href
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+  }
+
   const downloadSvg = (svgText: string) => {
     const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' })
     downloadBlob(svgBlob, `${protocol.id || 'mermaid'}.svg`)
@@ -100,35 +109,22 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
       const objectUrl = URL.createObjectURL(svgBlob)
 
       try {
-        const pngBlob = await new Promise<Blob>((resolve, reject) => {
-          void loadImage(objectUrl, 5000)
-            .then((image) => {
-              const canvas = document.createElement('canvas')
-              canvas.width = width
-              canvas.height = height
+        const image = await loadImage(objectUrl, 5000)
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
 
-              const context = canvas.getContext('2d')
-              if (!context) {
-                reject(new Error('Canvas rendering is unavailable.'))
-                return
-              }
+        const context = canvas.getContext('2d')
+        if (!context) {
+          throw new Error('Canvas rendering is unavailable.')
+        }
 
-              context.fillStyle = '#ffffff'
-              context.fillRect(0, 0, width, height)
-              context.drawImage(image, 0, 0, width, height)
-              canvas.toBlob((blob) => {
-                if (blob) {
-                  resolve(blob)
-                  return
-                }
+        context.fillStyle = '#ffffff'
+        context.fillRect(0, 0, width, height)
+        context.drawImage(image, 0, 0, width, height)
 
-                reject(new Error('Failed to create PNG blob.'))
-              }, 'image/png')
-            })
-            .catch(reject)
-        })
-
-        downloadBlob(pngBlob, `${protocol.id || 'mermaid'}.png`)
+        const pngHref = canvas.toDataURL('image/png')
+        downloadHref(pngHref, `${protocol.id || 'mermaid'}.png`)
       } finally {
         URL.revokeObjectURL(objectUrl)
       }
