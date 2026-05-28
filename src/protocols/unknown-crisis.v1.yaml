@@ -1,10 +1,11 @@
 id: unknown-crisis-v1
 title: "אני לא בטוח/ה מה קורה"
 locale: he-IL
-startNodeId: immediate-danger
+startNodeId: safety-check
 
 nodes:
-  immediate-danger:
+# Immediate Danger Path
+  safety-check:
     type: question
     title: "האם קיימת סכנה מיידית?"
     body: "לדוגמה: נשק, אלימות פעילה, אובדן הכרה, קושי נשימתי, או איום אובדני מיידי."
@@ -12,26 +13,100 @@ nodes:
       - label: "כן"
         nextNodeId: emergency-action
       - label: "לא"
-        nextNodeId: reduce-stimulation
+        nextNodeId: stressful-event
 
   emergency-action:
-    type: action
+    type: terminal
     title: "פעל/י עכשיו"
     body: "התקשר/י מיד לשירותי חירום. אל תשאיר/י את האדם לבד אם ניתן להישאר בבטחה."
-    priority: critical
-    sayThis:
-      - "אני נשאר/ת איתך עכשיו. אנחנו מזעיקים עזרה."
-    doThis:
-      - "התקשר/י לשירותי חירום."
-      - "הרחק/י אנשים אחרים אם אפשר לעשות זאת בבטחה."
-    avoidThis:
-      - "אל תתווכח/י או תאיים/י."
-    actions:
-      - label: "חייג/י 100"
-        href: "tel:100"
-      - label: "חייג/י 101"
-        href: "tel:101"
-    nextNodeId: wait-for-help
+
+# Trauma Path
+  stressful-event:
+    type: question
+    title: "האם היה אירוע מלחיץ?"
+    options:
+      - label: "כן"
+        nextNodeId: reduce-stimulation
+      - label: "לא"
+        nextNodeId: heart-beating-fast
+
+  heart-beating-fast:
+    type: question
+    title: "האם הדופק מהיר?"
+    options:
+      - label: "כן"
+        nextNodeId: hallucinations
+      - label: "לא"
+        nextNodeId: shortness-of-breath
+
+# Psychosis Path
+  hallucinations:
+    type: question
+    title: "האם יש הזיות או מחשבות לא מציאותיות?"
+    options:
+      - label: "כן"
+        nextNodeId: grounding-techniques
+      - label: "לא"
+        nextNodeId: megalomania
+
+  megalomania:
+    type: question
+    title: "האם יש תחושת גדלות או כוח בלתי מוגבל?"
+    options:
+      - label: "כן"
+        nextNodeId: grounding-techniques
+      - label: "לא"
+        nextNodeId: unorganized-talking
+
+  unorganized-talking:
+    type: question
+    title: "האם הדיבור מבולגן או לא מאורגן?"
+    options:
+      - label: "כן"
+        nextNodeId: grounding-techniques
+      - label: "לא"
+        nextNodeId: shortness-of-breath
+
+  grounding-techniques:
+    type: action
+    title: "תרגילי קרקוע"
+    body: "כוונו את האדם לחזור לסביבה בטוחה ומוכרת. דברו לאט, בקול רגוע, ובצעו פעולה אחת בכל פעם."
+    priority: normal
+    nextNodeId: monitor
+
+  monitor:
+    type: terminal
+    title: "המשך/י להשגיח"
+    body: "אם מופיעה סכנה מיידית, חזור/י לשלב החירום."
+
+
+# Anxiety Path
+  shortness-of-breath:
+    type: question
+    title: "האם יש קוצר נשימה?"
+    options:
+      - label: "כן"
+        nextNodeId: reduce-stimulation
+      - label: "לא"
+        nextNodeId: reduce-stimulation
+
+  fear-of-death:
+    type: question
+    title: "האם יש פחד למות, להשתגע או מהתקף לב?"
+    options:
+      - label: "כן"
+        nextNodeId: emergency-action
+      - label: "לא"
+        nextNodeId: reduce-stimulation
+
+  goosebumps:
+    type: question
+    title: "האם יש נימולים, צמרמורות או רגישות יתר?"
+    options:
+      - label: "כן"
+        nextNodeId: emergency-action
+      - label: "לא"
+        nextNodeId: reduce-stimulation
 
   reduce-stimulation:
     type: action
@@ -39,13 +114,3 @@ nodes:
     body: "דבר/י בקול רגוע. הרחיק/י קהל וגירויים. שאל/י שאלה אחת פשוטה בכל פעם."
     priority: normal
     nextNodeId: monitor
-
-  wait-for-help:
-    type: terminal
-    title: "המשך/י עד לקבלת עזרה"
-    body: "המשך/י לעקוב אחרי המצב ופעל/י לפי הנחיות אנשי המקצוע."
-
-  monitor:
-    type: terminal
-    title: "המשך/י להשגיח"
-    body: "אם מופיעה סכנה מיידית, חזור/י לשלב החירום."

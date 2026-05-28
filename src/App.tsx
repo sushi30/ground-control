@@ -11,6 +11,7 @@ type Screen = 'home' | 'protocol-start'
 type ProtocolMode = 'live' | 'practice'
 
 const getPathname = () => (typeof window === 'undefined' ? '/' : window.location.pathname)
+const normalizePathname = (pathname: string) => (pathname !== '/' ? pathname.replace(/\/+$/, '') || '/' : pathname)
 
 const parsedProtocol = YAML.parse(sampleProtocolYaml) as unknown
 
@@ -39,13 +40,14 @@ function App() {
 
   const navigate = (nextPathname: string) => {
     if (typeof window === 'undefined') return
-    if (window.location.pathname === nextPathname) return
+    if (normalizePathname(window.location.pathname) === normalizePathname(nextPathname)) return
 
     window.history.pushState({}, '', nextPathname)
     setPathname(nextPathname)
   }
 
-  const isMermaidRoute = pathname === '/admin' || pathname === '/mermaid'
+  const currentPath = normalizePathname(pathname)
+  const isMermaidRoute = currentPath === '/admin' || currentPath === '/mermaid'
 
   const startProtocol = (nextMode: ProtocolMode) => {
     setMode(nextMode)

@@ -29,6 +29,8 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
   useEffect(() => {
     let cancelled = false
 
+    console.info('[MermaidAdminPage] mount', { route: window.location.pathname, protocolId: protocol.id })
+
     const renderDiagram = async () => {
       try {
         const { default: mermaid } = await import('mermaid')
@@ -38,10 +40,12 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
         if (cancelled) return
         setSvg(renderResult.svg)
         setError(null)
+        console.info('[MermaidAdminPage] rendered', { nodeCount: Object.keys(protocol.nodes).length })
       } catch (renderError: unknown) {
         if (cancelled) return
         setSvg('')
         setError(renderError instanceof Error ? renderError.message : 'Failed to render Mermaid diagram.')
+        console.error('[MermaidAdminPage] render failed', renderError)
       }
     }
 
@@ -49,14 +53,15 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
 
     return () => {
       cancelled = true
+      console.info('[MermaidAdminPage] unmount')
     }
-  }, [diagram, renderKey])
+  }, [diagram, protocol, renderKey])
 
   const nodeCount = Object.keys(protocol.nodes).length
 
   return (
-    <div className="min-h-svh px-4 py-4 text-[var(--gc-text)] sm:px-6 sm:py-6">
-      <div className="mx-auto flex min-h-[calc(100svh-2rem)] w-full max-w-6xl flex-col gap-4 overflow-hidden rounded-[32px] border border-slate-900/10 bg-[var(--gc-surface)] shadow-[0_18px_50px_rgba(30,41,51,0.12)] sm:min-h-[calc(100svh-3rem)]">
+    <div className="min-h-svh bg-[var(--gc-bg)] p-0 text-[var(--gc-text)]">
+      <div className="flex min-h-svh w-full flex-col gap-4 overflow-hidden bg-[var(--gc-surface)]">
         <header className="flex flex-col gap-3 border-b border-[var(--gc-line)] px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <p className="text-sm font-bold text-[var(--gc-primary)]">ניהול Mermaid</p>
