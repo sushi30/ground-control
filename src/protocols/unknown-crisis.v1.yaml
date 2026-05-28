@@ -13,13 +13,13 @@ nodes:
       - label: "כן"
         nextNodeId: emergency-action
       - label: "לא"
-        nextNodeId: stressful-event
+        nextNodeId: heart-beating-fast
 
   emergency-action:
     type: terminal
     title: "פעל/י עכשיו"
     body: "התקשר/י מיד לשירותי חירום. אל תשאיר/י את האדם לבד אם ניתן להישאר בבטחה."
-
+  
   heart-beating-fast:
     type: question
     title: "האם הדופק מהיר?"
