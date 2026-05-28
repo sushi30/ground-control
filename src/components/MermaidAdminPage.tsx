@@ -25,6 +25,77 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
   const renderKey = useId().replace(/:/g, '')
   const [svg, setSvg] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [isDownloading, setIsDownloading] = useState(false)
+
+  const downloadPng = async () => {
+    if (!svg || isDownloading) return
+
+    setIsDownloading(true)
+
+    try {
+      const parser = new DOMParser()
+      const parsed = parser.parseFromString(svg, 'image/svg+xml')
+      const svgElement = parsed.documentElement
+
+      if (!svgElement.getAttribute('xmlns')) {
+        svgElement.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+      }
+
+      const viewBox = svgElement.getAttribute('viewBox')?.split(/\s+/).map(Number)
+      const width = Number(svgElement.getAttribute('width')) || viewBox?.[2] || 1600
+      const height = Number(svgElement.getAttribute('height')) || viewBox?.[3] || 900
+
+      const svgText = new XMLSerializer().serializeToString(svgElement)
+      const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' })
+      const objectUrl = URL.createObjectURL(svgBlob)
+
+      try {
+        const image = new Image()
+        image.decoding = 'async'
+
+      const pngBlob = await new Promise<Blob>((resolve, reject) => {
+        image.onload = () => {
+          const canvas = document.createElement('canvas')
+          canvas.width = width
+          canvas.height = height
+
+            const context = canvas.getContext('2d')
+            if (!context) {
+              reject(new Error('Canvas rendering is unavailable.'))
+              return
+            }
+
+            context.fillStyle = '#ffffff'
+            context.fillRect(0, 0, width, height)
+            context.drawImage(image, 0, 0, width, height)
+            canvas.toBlob((blob) => {
+              if (blob) {
+                resolve(blob)
+                return
+              }
+
+              reject(new Error('Failed to create PNG blob.'))
+            }, 'image/png')
+          }
+
+          image.onerror = () => reject(new Error('Failed to load Mermaid SVG.'))
+          image.src = objectUrl
+        })
+
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(pngBlob)
+        link.download = `${protocol.id || 'mermaid'}.png`
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        URL.revokeObjectURL(link.href)
+      } finally {
+        URL.revokeObjectURL(objectUrl)
+      }
+    } finally {
+      setIsDownloading(false)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -90,7 +161,17 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
                   {error}
                 </div>
               ) : svg ? (
-                <div className="min-w-max" dangerouslySetInnerHTML={{ __html: svg }} />
+                <div className="space-y-4">
+                  <div className="min-w-max" dangerouslySetInnerHTML={{ __html: svg }} />
+                  <button
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-[rgba(46,111,109,0.25)] bg-[var(--gc-primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--gc-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60"
+                    type="button"
+                    onClick={downloadPng}
+                    disabled={isDownloading}
+                  >
+                    {isDownloading ? 'מוריד PNG...' : 'הורדת PNG'}
+                  </button>
+                </div>
               ) : (
                 <div className="py-12 text-center text-sm font-semibold text-[var(--gc-muted)]">מעבד תרשים...</div>
               )}
