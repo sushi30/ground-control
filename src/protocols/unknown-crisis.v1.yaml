@@ -8,7 +8,7 @@ nodes:
   safety-check:
     type: question
     title: "האם קיימת סכנה מיידית?"
-    body: "לדוגמה: נשק, אלימות פעילה, אובדן הכרה, קושי נשימתי, או איום אובדני מיידי."
+    body: "לדוגמה: ניסיון פגיעה עצמית, איום מיידי, נשק, אלימות, אובדן הכרה, בלבול חריף, כאבים חזקים בחזה, קושי נשימתי משמעותי, פרכוס, או שימוש בחומרים."
     options:
       - label: "כן"
         nextNodeId: emergency-action
@@ -19,16 +19,6 @@ nodes:
     type: terminal
     title: "פעל/י עכשיו"
     body: "התקשר/י מיד לשירותי חירום. אל תשאיר/י את האדם לבד אם ניתן להישאר בבטחה."
-
-# Trauma Path
-  stressful-event:
-    type: question
-    title: "האם היה אירוע מלחיץ?"
-    options:
-      - label: "כן"
-        nextNodeId: reduce-stimulation
-      - label: "לא"
-        nextNodeId: heart-beating-fast
 
   heart-beating-fast:
     type: question
@@ -74,43 +64,53 @@ nodes:
     priority: normal
     nextNodeId: monitor
 
-  monitor:
-    type: terminal
-    title: "המשך/י להשגיח"
-    body: "אם מופיעה סכנה מיידית, חזור/י לשלב החירום."
-
-
 # Anxiety Path
   shortness-of-breath:
     type: question
     title: "האם יש קוצר נשימה?"
     options:
       - label: "כן"
-        nextNodeId: reduce-stimulation
+        nextNodeId: fear-of-death
       - label: "לא"
-        nextNodeId: reduce-stimulation
+        nextNodeId: monitor
 
   fear-of-death:
     type: question
     title: "האם יש פחד למות, להשתגע או מהתקף לב?"
     options:
       - label: "כן"
-        nextNodeId: emergency-action
+        nextNodeId: goosebumps
       - label: "לא"
-        nextNodeId: reduce-stimulation
+        nextNodeId: monitor
 
   goosebumps:
     type: question
     title: "האם יש נימולים, צמרמורות או רגישות יתר?"
     options:
       - label: "כן"
-        nextNodeId: emergency-action
+        nextNodeId: stressful-event
+      - label: "לא"
+        nextNodeId: monitor
+
+# Trauma Path
+  stressful-event:
+    type: question
+    title: "האם היה אירוע מלחיץ?"
+    options:
+      - label: "כן"
+        nextNodeId: maase
       - label: "לא"
         nextNodeId: reduce-stimulation
 
   reduce-stimulation:
     type: action
-    title: "הפחתת עומס מיידית"
+    title: "לשחרר את החרדה"
     body: "דבר/י בקול רגוע. הרחיק/י קהל וגירויים. שאל/י שאלה אחת פשוטה בכל פעם."
     priority: normal
     nextNodeId: monitor
+
+# Monitoring Path
+  monitor:
+    type: terminal
+    title: "המשך/י להשגיח"
+    body: "אם מופיעה סכנה מיידית, חזור/י לשלב החירום."
