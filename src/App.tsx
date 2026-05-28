@@ -8,7 +8,6 @@ import type { ActionNode, Protocol, QuestionNode, TerminalNode } from './protoco
 import sampleProtocolYaml from './protocols/unknown-crisis.v1.yaml?raw'
 
 type Screen = 'home' | 'protocol-start'
-type ProtocolMode = 'live' | 'practice'
 
 const getPathname = () => (typeof window === 'undefined' ? '/' : window.location.pathname)
 const normalizePathname = (pathname: string) => (pathname !== '/' ? pathname.replace(/\/+$/, '') || '/' : pathname)
@@ -39,7 +38,6 @@ function App() {
   const [startup] = useState(createStartupState)
   const [pathname, setPathname] = useState(getPathname)
   const [screen, setScreen] = useState<Screen>('home')
-  const [mode, setMode] = useState<ProtocolMode>('live')
 
   useEffect(() => {
     const handlePopState = () => {
@@ -61,8 +59,7 @@ function App() {
   const currentPath = normalizePathname(pathname)
   const isMermaidRoute = currentPath === '/admin' || currentPath === '/mermaid'
 
-  const startProtocol = (nextMode: ProtocolMode) => {
-    setMode(nextMode)
+  const startProtocol = () => {
     setScreen('protocol-start')
   }
 
@@ -136,21 +133,21 @@ function App() {
             <button
               className="flex min-h-[60px] w-full items-center justify-center rounded-[18px] border border-[var(--gc-primary)] bg-[var(--gc-primary)] px-[18px] py-4 text-lg font-bold text-white shadow-[0_12px_28px_rgba(46,111,109,0.28)] transition hover:bg-[var(--gc-primary-dark)] active:scale-[0.985] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
               type="button"
-              onClick={() => startProtocol('live')}
+              onClick={startProtocol}
             >
               אני עוזר/ת למישהו עכשיו
             </button>
             <button
               className="flex min-h-[60px] w-full items-center justify-center rounded-[18px] border border-[rgba(46,111,109,0.35)] bg-white px-[18px] py-4 text-lg font-bold text-[var(--gc-primary)] transition hover:bg-[var(--gc-surface-soft)] active:scale-[0.985] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
               type="button"
-              onClick={() => startProtocol('practice')}
+              onClick={startProtocol}
             >
               תרגול או סקירה לפני מצב אמת
             </button>
           </div>
         </section>
       ) : (
-        <ProtocolRunner protocol={startup.protocol} onExit={() => setScreen('home')} mode={mode} />
+        <ProtocolRunner protocol={startup.protocol} onExit={() => setScreen('home')} />
       )}
     </AppShell>
   )
@@ -158,11 +155,10 @@ function App() {
 
 type ProtocolRunnerProps = {
   protocol: Protocol
-  mode: ProtocolMode
   onExit: () => void
 }
 
-function ProtocolRunner({ protocol, mode, onExit }: ProtocolRunnerProps) {
+function ProtocolRunner({ protocol, onExit }: ProtocolRunnerProps) {
   const [history, setHistory] = useState<string[]>([])
   const [currentNodeId, setCurrentNodeId] = useState(protocol.startNodeId)
 
@@ -195,15 +191,6 @@ function ProtocolRunner({ protocol, mode, onExit }: ProtocolRunnerProps) {
         >
           התחלה מחדש
         </button>
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-[15px] font-bold text-[var(--gc-primary)]">
-          {mode === 'live' ? 'התחלת ליווי' : 'מצב תרגול'}
-        </p>
-        <h1 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">
-          {protocol.title}
-        </h1>
       </div>
 
       {!currentNode ? (
@@ -279,9 +266,6 @@ function ActionView({ node, onContinue, canGoBack, onBack }: { node: ActionNode;
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <p className={`text-[15px] font-bold ${node.priority === 'critical' ? 'text-[var(--gc-critical)]' : 'text-[var(--gc-primary)]'}`}>
-          {node.priority === 'critical' ? 'פעולה מיידית' : 'פעולה'}
-        </p>
         <h2 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">{node.title}</h2>
         {node.body ? <p className="text-lg leading-[1.55] text-[var(--gc-muted)]">{node.body}</p> : null}
       </div>
@@ -353,7 +337,6 @@ function TerminalView({ node, onRestart, canGoBack, onBack }: { node: TerminalNo
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <p className="text-[15px] font-bold text-[var(--gc-primary)]">סיום</p>
         <h2 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">{node.title}</h2>
         {node.body ? <p className="text-lg leading-[1.55] text-[var(--gc-muted)]">{node.body}</p> : null}
       </div>
