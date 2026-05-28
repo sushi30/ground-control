@@ -131,9 +131,9 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
   const nodeCount = Object.keys(protocol.nodes).length
 
   return (
-    <div className="min-h-svh bg-[var(--gc-bg)] p-0 text-[var(--gc-text)]">
-      <div className="flex min-h-svh w-full flex-col gap-4 overflow-hidden bg-[var(--gc-surface)]">
-        <header className="flex flex-col gap-3 border-b border-[var(--gc-line)] px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="h-svh bg-[var(--gc-bg)] p-0 text-[var(--gc-text)]">
+      <div className="grid h-full min-h-0 w-full grid-rows-[auto_1fr] overflow-hidden bg-[var(--gc-surface)]">
+        <header className="flex flex-col gap-3 border-b border-[var(--gc-line)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <p className="text-sm font-bold text-[var(--gc-primary)]">ניהול Mermaid</p>
             <h1 className="text-2xl font-bold tracking-[-0.02em] text-[var(--gc-text)]">מבט על הזרימה</h1>
@@ -148,14 +148,14 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
           </button>
         </header>
 
-        <main className="grid flex-1 gap-4 px-5 pb-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.5fr)]">
-          <section className="overflow-hidden rounded-[24px] border border-[var(--gc-line)] bg-[var(--gc-surface-soft)] p-4">
+        <main className="grid min-h-0 gap-4 overflow-y-auto px-5 py-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.5fr)]">
+          <section className="min-h-0 overflow-hidden rounded-[24px] border border-[var(--gc-line)] bg-[var(--gc-surface-soft)] p-4">
             <div className="mb-3 flex items-center justify-between gap-3 text-sm text-[var(--gc-muted)]">
               <span>{protocol.id}</span>
               <span>{nodeCount} צמתים</span>
             </div>
 
-            <div className="overflow-x-auto rounded-[20px] border border-white/70 bg-white p-4">
+            <div className="min-h-0 overflow-x-auto rounded-[20px] border border-white/70 bg-white p-4">
               {error ? (
                 <div className="rounded-[16px] border border-[rgba(196,69,54,0.28)] bg-[var(--gc-critical-bg)] p-4 text-sm font-semibold text-[var(--gc-critical)]">
                   {error}
@@ -178,7 +178,7 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
             </div>
           </section>
 
-          <aside className="grid content-start gap-4">
+          <aside className="grid min-h-0 content-start gap-4">
             <div className="rounded-[24px] border border-[var(--gc-line)] bg-white p-4">
               <p className="text-sm font-bold text-[var(--gc-muted)]">צומת התחלה</p>
               <p className="mt-2 text-lg font-bold text-[var(--gc-text)]">{protocol.startNodeId}</p>
