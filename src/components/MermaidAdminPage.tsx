@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 
+import { buildAdminNodePath } from '../adminRoutes'
 import type { Protocol } from '../protocol-engine/types'
 import { buildMermaidOverview } from '../protocol-engine/buildMermaid'
 
@@ -10,7 +11,7 @@ type MermaidAdminPageProps = {
 
 const mermaidConfig = {
   startOnLoad: false,
-  securityLevel: 'strict' as const,
+  securityLevel: 'antiscript' as const,
   theme: 'base' as const,
   flowchart: {
     htmlLabels: false,
@@ -21,7 +22,7 @@ const mermaidConfig = {
 }
 
 function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
-  const diagram = useMemo(() => buildMermaidOverview(protocol), [protocol])
+  const diagram = useMemo(() => buildMermaidOverview(protocol, { getNodeHref: buildAdminNodePath }), [protocol])
   const renderKey = useId().replace(/:/g, '')
   const [svg, setSvg] = useState('')
   const [error, setError] = useState<string | null>(null)
