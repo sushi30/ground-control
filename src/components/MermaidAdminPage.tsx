@@ -200,11 +200,25 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
               <span>{nodeCount} צמתים</span>
             </div>
 
-            <div ref={chartContainerRef} className="relative min-h-0 flex-1 overflow-auto rounded-[20px] border border-white/70 bg-white p-4">
+            <div className="relative min-h-0 flex-1">
+              <div ref={chartContainerRef} className="h-full overflow-auto rounded-[20px] border border-white/70 bg-white p-4">
+                {error ? (
+                  <div className="rounded-[16px] border border-[rgba(196,69,54,0.28)] bg-[var(--gc-critical-bg)] p-4 text-sm font-semibold text-[var(--gc-critical)]">
+                    {error}
+                  </div>
+                ) : svg ? (
+                  <div className="space-y-4">
+                    <div className="min-w-max pt-14" dangerouslySetInnerHTML={{ __html: svg }} />
+                  </div>
+                ) : (
+                  <div className="py-12 text-center text-sm font-semibold text-[var(--gc-muted)]">מעבד תרשים...</div>
+                )}
+              </div>
+
               {svg ? (
-                <div className="absolute right-4 top-4 z-10 flex gap-2">
+                <div className="pointer-events-none absolute end-4 top-4 z-10 flex w-fit gap-2">
                   <button
-                    className="inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(46,111,109,0.25)] bg-white/95 px-4 text-sm font-bold text-[var(--gc-primary)] shadow-[0_8px_24px_rgba(30,41,51,0.12)] backdrop-blur transition hover:bg-[var(--gc-surface-soft)] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+                    className="pointer-events-auto inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(46,111,109,0.25)] bg-white/95 px-4 text-sm font-bold text-[var(--gc-primary)] shadow-[0_8px_24px_rgba(30,41,51,0.12)] backdrop-blur transition hover:bg-[var(--gc-surface-soft)] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
                     type="button"
                     onClick={downloadPng}
                     disabled={isDownloading}
@@ -212,7 +226,7 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
                     {isDownloading ? 'מוריד PNG...' : 'הורדת PNG'}
                   </button>
                   <button
-                    className="inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(46,111,109,0.25)] bg-[var(--gc-primary)] px-4 text-sm font-bold text-white shadow-[0_8px_24px_rgba(30,41,51,0.12)] transition hover:bg-[var(--gc-primary-dark)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+                    className="pointer-events-auto inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(46,111,109,0.25)] bg-[var(--gc-primary)] px-4 text-sm font-bold text-white shadow-[0_8px_24px_rgba(30,41,51,0.12)] transition hover:bg-[var(--gc-primary-dark)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
                     type="button"
                     onClick={() => void toggleFullscreen()}
                   >
@@ -220,18 +234,6 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
                   </button>
                 </div>
               ) : null}
-
-              {error ? (
-                <div className="rounded-[16px] border border-[rgba(196,69,54,0.28)] bg-[var(--gc-critical-bg)] p-4 text-sm font-semibold text-[var(--gc-critical)]">
-                  {error}
-                </div>
-              ) : svg ? (
-                <div className="space-y-4 pt-14">
-                  <div className="min-w-max" dangerouslySetInnerHTML={{ __html: svg }} />
-                </div>
-              ) : (
-                <div className="py-12 text-center text-sm font-semibold text-[var(--gc-muted)]">מעבד תרשים...</div>
-              )}
             </div>
           </section>
 
