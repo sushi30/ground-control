@@ -151,13 +151,6 @@ function App() {
             >
               תרגול או סקירה לפני מצב אמת
             </button>
-            <button
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[18px] border border-dashed border-[rgba(46,111,109,0.28)] bg-transparent px-[18px] py-4 text-sm font-bold text-[var(--gc-muted)] transition hover:border-[rgba(46,111,109,0.45)] hover:text-[var(--gc-text)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
-              type="button"
-              onClick={() => navigate('/admin')}
-            >
-              ניהול Mermaid
-            </button>
           </div>
         </section>
       ) : (
