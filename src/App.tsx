@@ -13,18 +13,23 @@ type ProtocolMode = 'live' | 'practice'
 const getPathname = () => (typeof window === 'undefined' ? '/' : window.location.pathname)
 const normalizePathname = (pathname: string) => (pathname !== '/' ? pathname.replace(/\/+$/, '') || '/' : pathname)
 
-const parsedProtocol = YAML.parse(sampleProtocolYaml) as unknown
+type StartupState =
+  | { protocol: Protocol; error: null }
+  | { protocol: null; error: string[] }
 
-const protocol = (() => {
+const createStartupState = (): StartupState => {
+  const parsedProtocol = YAML.parse(sampleProtocolYaml) as unknown
   const result = validateProtocol(parsedProtocol)
+
   if (!result.valid) {
-    throw new Error(`Invalid protocol:\n${result.errors.join('\n')}`)
+    return { protocol: null, error: result.errors }
   }
 
-  return parsedProtocol as Protocol
-})()
+  return { protocol: parsedProtocol as Protocol, error: null }
+}
 
 function App() {
+  const [startup] = useState(createStartupState)
   const [pathname, setPathname] = useState(getPathname)
   const [screen, setScreen] = useState<Screen>('home')
   const [mode, setMode] = useState<ProtocolMode>('live')
@@ -54,8 +59,54 @@ function App() {
     setScreen('protocol-start')
   }
 
+  if (startup.error) {
+    return (
+      <div className="min-h-svh bg-[var(--gc-bg)] p-0 text-[var(--gc-text)]">
+        <div className="flex min-h-svh w-full flex-col gap-4 overflow-hidden bg-[var(--gc-surface)] px-5 py-5">
+          <header className="flex flex-col gap-3 border-b border-[var(--gc-line)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <p className="text-sm font-bold text-[var(--gc-critical)]">פרוטוקול לא תקין</p>
+              <h1 className="text-2xl font-bold tracking-[-0.02em] text-[var(--gc-text)]">יש שגיאה בהגדרת הזרימה</h1>
+            </div>
+          </header>
+
+          <main className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.5fr)]">
+            <section className="space-y-4 rounded-[24px] border border-[rgba(196,69,54,0.28)] bg-[var(--gc-critical-bg)] p-5">
+              <p className="text-lg leading-[1.55] text-[var(--gc-text)]">
+                תקן/י את הקובץ `src/protocols/unknown-crisis.v1.yaml` כדי שהאפליקציה תיטען.
+              </p>
+
+              <div className="rounded-[18px] border border-[rgba(196,69,54,0.18)] bg-white p-4 text-sm leading-6 text-[var(--gc-text)]">
+                <p className="mb-3 font-bold text-[var(--gc-critical)]">פרטי השגיאה</p>
+                <ul className="space-y-2">
+                  {startup.error.map((message) => (
+                    <li key={message} className="rounded-[14px] bg-[var(--gc-critical-bg)] px-3 py-2 font-medium">
+                      {message}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            <aside className="grid content-start gap-4">
+              <div className="rounded-[24px] border border-[var(--gc-line)] bg-white p-4">
+                <p className="text-sm font-bold text-[var(--gc-muted)]">נתיב</p>
+                <p className="mt-2 text-lg font-bold text-[var(--gc-text)]">{currentPath}</p>
+              </div>
+
+              <div className="rounded-[24px] border border-[var(--gc-line)] bg-white p-4">
+                <p className="text-sm font-bold text-[var(--gc-muted)]">מצב</p>
+                <p className="mt-2 text-lg font-bold text-[var(--gc-text)]">טעינת פרוטוקול</p>
+              </div>
+            </aside>
+          </main>
+        </div>
+      </div>
+    )
+  }
+
   if (isMermaidRoute) {
-    return <MermaidAdminPage protocol={protocol} onExit={() => navigate('/')} />
+    return <MermaidAdminPage protocol={startup.protocol} onExit={() => navigate('/')} />
   }
 
   return (
@@ -103,7 +154,7 @@ function App() {
           </div>
         </section>
       ) : (
-        <ProtocolRunner protocol={protocol} onExit={() => setScreen('home')} mode={mode} />
+        <ProtocolRunner protocol={startup.protocol} onExit={() => setScreen('home')} mode={mode} />
       )}
     </AppShell>
   )
