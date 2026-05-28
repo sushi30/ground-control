@@ -1,13 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import YAML from 'yaml'
 
 import AppShell from './components/AppShell'
+import MermaidAdminPage from './components/MermaidAdminPage'
 import { validateProtocol } from './protocol-engine/validateProtocol'
 import type { ActionNode, Protocol, QuestionNode, TerminalNode } from './protocol-engine/types'
 import sampleProtocolYaml from './protocols/unknown-crisis.v1.yaml?raw'
 
 type Screen = 'home' | 'protocol-start'
 type ProtocolMode = 'live' | 'practice'
+
+const getPathname = () => (typeof window === 'undefined' ? '/' : window.location.pathname)
 
 const parsedProtocol = YAML.parse(sampleProtocolYaml) as unknown
 
@@ -21,12 +24,36 @@ const protocol = (() => {
 })()
 
 function App() {
+  const [pathname, setPathname] = useState(getPathname)
   const [screen, setScreen] = useState<Screen>('home')
   const [mode, setMode] = useState<ProtocolMode>('live')
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPathname(getPathname())
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  const navigate = (nextPathname: string) => {
+    if (typeof window === 'undefined') return
+    if (window.location.pathname === nextPathname) return
+
+    window.history.pushState({}, '', nextPathname)
+    setPathname(nextPathname)
+  }
+
+  const isMermaidRoute = pathname === '/admin' || pathname === '/mermaid'
 
   const startProtocol = (nextMode: ProtocolMode) => {
     setMode(nextMode)
     setScreen('protocol-start')
+  }
+
+  if (isMermaidRoute) {
+    return <MermaidAdminPage protocol={protocol} onExit={() => navigate('/')} />
   }
 
   return (
@@ -63,6 +90,13 @@ function App() {
               onClick={() => startProtocol('practice')}
             >
               תרגול או סקירה לפני מצב אמת
+            </button>
+            <button
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[18px] border border-dashed border-[rgba(46,111,109,0.28)] bg-transparent px-[18px] py-4 text-sm font-bold text-[var(--gc-muted)] transition hover:border-[rgba(46,111,109,0.45)] hover:text-[var(--gc-text)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+              type="button"
+              onClick={() => navigate('/admin')}
+            >
+              ניהול Mermaid
             </button>
           </div>
         </section>
