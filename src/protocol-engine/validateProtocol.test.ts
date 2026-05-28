@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import YAML from 'yaml'
+
 import { validateProtocol } from './validateProtocol'
 
 const sampleProtocol = {
@@ -102,5 +106,15 @@ describe('validateProtocol', () => {
 
     expect(result.valid).toBe(true)
     expect(result.warnings.length).toBeGreaterThan(0)
+  })
+
+  it('accepts the checked-in sample protocol yaml', () => {
+    const protocolYaml = readFileSync(resolve(process.cwd(), 'src/protocols/unknown-crisis.v1.yaml'), 'utf8')
+    const parsed = YAML.parse(protocolYaml) as unknown
+
+    const result = validateProtocol(parsed)
+
+    expect(result.valid).toBe(true)
+    expect(result.errors).toEqual([])
   })
 })
