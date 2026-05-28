@@ -36,4 +36,38 @@ describe('buildMermaidOverview', () => {
     expect(diagram).not.toContain('Action')
     expect(diagram).not.toContain('Done')
   })
+
+  it('adds click directives when node hrefs are provided', () => {
+    const diagram = buildMermaidOverview(
+      {
+        id: 'demo',
+        title: 'Demo',
+        locale: 'he-IL',
+        startNodeId: 'start-node',
+        nodes: {
+          'start-node': {
+            type: 'question',
+            title: 'Start',
+            options: [{ label: 'Yes', nextNodeId: 'action-node' }],
+          },
+          'action-node': {
+            type: 'action',
+            title: 'Action',
+            nextNodeId: 'terminal-node',
+          },
+          'terminal-node': {
+            type: 'terminal',
+            title: 'Done',
+          },
+        },
+      },
+      {
+        getNodeHref: (nodeId) => `/admin/node/${nodeId}`,
+      },
+    )
+
+    expect(diagram).toContain('click n0 "/admin/node/start-node"')
+    expect(diagram).toContain('click n1 "/admin/node/action-node"')
+    expect(diagram).toContain('click n2 "/admin/node/terminal-node"')
+  })
 })

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Canvg } from 'canvg'
 
+import { buildAdminNodePath } from '../adminRoutes'
 import type { Protocol } from '../protocol-engine/types'
 import { buildMermaidOverview } from '../protocol-engine/buildMermaid'
 
@@ -11,7 +11,7 @@ type MermaidAdminPageProps = {
 
 const mermaidConfig = {
   startOnLoad: false,
-  securityLevel: 'strict' as const,
+  securityLevel: 'antiscript' as const,
   theme: 'base' as const,
   htmlLabels: false,
   flowchart: {
@@ -22,7 +22,7 @@ const mermaidConfig = {
 }
 
 function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
-  const diagram = useMemo(() => buildMermaidOverview(protocol), [protocol])
+  const diagram = useMemo(() => buildMermaidOverview(protocol, { getNodeHref: buildAdminNodePath }), [protocol])
   const renderKey = useId().replace(/:/g, '')
   const chartContainerRef = useRef<HTMLDivElement | null>(null)
   const [svg, setSvg] = useState('')
@@ -43,11 +43,47 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
   }
 
+  const downloadSvg = (svgText: string) => {
+    const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' })
+    downloadBlob(svgBlob, `${protocol.id || 'mermaid'}.svg`)
+  }
+
+  const loadImage = (url: string, timeoutMs: number) =>
+    new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image()
+      image.decoding = 'async'
+
+      const cleanup = () => {
+        image.onload = null
+        image.onerror = null
+      }
+
+      const timeoutId = window.setTimeout(() => {
+        cleanup()
+        reject(new Error('Timed out while loading Mermaid SVG.'))
+      }, timeoutMs)
+
+      image.onload = () => {
+        window.clearTimeout(timeoutId)
+        cleanup()
+        resolve(image)
+      }
+
+      image.onerror = () => {
+        window.clearTimeout(timeoutId)
+        cleanup()
+        reject(new Error('Failed to load Mermaid SVG.'))
+      }
+
+      image.src = url
+    })
+
   const downloadPng = async () => {
     if (!svg || isDownloading) return
 
     setIsDownloading(true)
     setDownloadError(null)
+    let exportedSvgText = ''
 
     try {
       const parser = new DOMParser()
@@ -62,45 +98,53 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
       const width = Number(svgElement.getAttribute('width')) || viewBox?.[2] || 1600
       const height = Number(svgElement.getAttribute('height')) || viewBox?.[3] || 900
 
-      const background = parsed.createElementNS('http://www.w3.org/2000/svg', 'rect')
-      background.setAttribute('x', '0')
-      background.setAttribute('y', '0')
-      background.setAttribute('width', String(width))
-      background.setAttribute('height', String(height))
-      background.setAttribute('fill', '#ffffff')
-      svgElement.insertBefore(background, svgElement.firstChild)
+      exportedSvgText = new XMLSerializer().serializeToString(svgElement)
+      const svgBlob = new Blob([exportedSvgText], { type: 'image/svg+xml;charset=utf-8' })
+      const objectUrl = URL.createObjectURL(svgBlob)
 
-      const svgText = new XMLSerializer().serializeToString(svgElement)
-      const canvas = document.createElement('canvas')
-      canvas.width = width
-      canvas.height = height
+      try {
+        const pngBlob = await new Promise<Blob>((resolve, reject) => {
+          void loadImage(objectUrl, 5000)
+            .then((image) => {
+              const canvas = document.createElement('canvas')
+              canvas.width = width
+              canvas.height = height
 
-      const context = canvas.getContext('2d')
-      if (!context) {
-        throw new Error('Canvas rendering is unavailable.')
+              const context = canvas.getContext('2d')
+              if (!context) {
+                reject(new Error('Canvas rendering is unavailable.'))
+                return
+              }
+
+              context.fillStyle = '#ffffff'
+              context.fillRect(0, 0, width, height)
+              context.drawImage(image, 0, 0, width, height)
+              canvas.toBlob((blob) => {
+                if (blob) {
+                  resolve(blob)
+                  return
+                }
+
+                reject(new Error('Failed to create PNG blob.'))
+              }, 'image/png')
+            })
+            .catch(reject)
+        })
+
+        downloadBlob(pngBlob, `${protocol.id || 'mermaid'}.png`)
+      } finally {
+        URL.revokeObjectURL(objectUrl)
       }
+    } catch (error: unknown) {
+      console.error('[MermaidAdminPage] png download failed', error)
 
-      context.fillStyle = '#ffffff'
-      context.fillRect(0, 0, width, height)
-
-      const canvg = Canvg.fromString(context, svgText)
-      await canvg.render()
-
-      const pngBlob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((blob) => {
-          if (blob) {
-            resolve(blob)
-            return
-          }
-
-          reject(new Error('Failed to create PNG blob.'))
-        }, 'image/png')
-      })
-
-      downloadBlob(pngBlob, `${protocol.id || 'mermaid'}.png`)
-    } catch {
-      setDownloadError('לא ניתן להוריד את התרשים כ-PNG כרגע. נסה/י שוב.')
-      return
+      try {
+        downloadSvg(exportedSvgText || svg)
+        setDownloadError('הורדת PNG נכשלה או נתקעה, הורדתי SVG במקום.')
+      } catch (fallbackError: unknown) {
+        console.error('[MermaidAdminPage] svg fallback failed', fallbackError)
+        setDownloadError('הורדת הקובץ נכשלה. נסה/י שוב.')
+      }
     } finally {
       setIsDownloading(false)
     }
@@ -225,6 +269,7 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
                   >
                     {isDownloading ? 'מוריד PNG...' : 'הורדת PNG'}
                   </button>
+
                   <button
                     className="pointer-events-auto inline-flex min-h-10 items-center justify-center rounded-full border border-[rgba(46,111,109,0.25)] bg-[var(--gc-primary)] px-4 text-sm font-bold text-white shadow-[0_8px_24px_rgba(30,41,51,0.12)] transition hover:bg-[var(--gc-primary-dark)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
                     type="button"

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import YAML from 'yaml'
 
+import { getAdminNodeIdFromPath } from './adminRoutes'
 import AppShell from './components/AppShell'
 import MermaidAdminPage from './components/MermaidAdminPage'
-import ProtocolToolbar from './components/ProtocolToolbar'
-import { getProtocolProgress } from './protocol-engine/progress'
+import ProtocolRunner from './components/ProtocolRunner'
 import { validateProtocol } from './protocol-engine/validateProtocol'
-import type { ActionNode, Protocol, QuestionNode, TerminalNode } from './protocol-engine/types'
+import type { Protocol } from './protocol-engine/types'
 import sampleProtocolYaml from './protocols/unknown-crisis.v1.yaml?raw'
 
 type Screen = 'home' | 'protocol-start'
@@ -59,6 +59,7 @@ function App() {
   }
 
   const currentPath = normalizePathname(pathname)
+  const adminNodeId = getAdminNodeIdFromPath(currentPath)
   const isMermaidRoute = currentPath === '/admin' || currentPath === '/mermaid'
 
   const startProtocol = () => {
@@ -115,6 +116,45 @@ function App() {
     return <MermaidAdminPage protocol={startup.protocol} onExit={() => navigate('/')} />
   }
 
+  if (adminNodeId) {
+    return (
+      <AppShell>
+        <ProtocolRunner
+          key={adminNodeId}
+          protocol={startup.protocol}
+          mode="practice"
+          initialNodeId={adminNodeId}
+          exitLabel="חזרה לתרשים"
+          onExit={() => navigate('/admin')}
+        />
+      </AppShell>
+    )
+  }
+
+  if (currentPath === '/admin/node' || currentPath.startsWith('/admin/node/')) {
+    return (
+      <AppShell>
+        <section className="flex min-h-full w-full flex-col justify-between gap-8 pb-2">
+          <div className="space-y-4 pt-16">
+            <p className="text-[15px] font-bold text-[var(--gc-critical)]">נתיב admin לא תקין</p>
+            <h1 className="text-[34px] font-bold leading-[1.12] tracking-[-0.018em] text-[var(--gc-text)]">
+              צומת ה-admin המבוקש לא נמצא
+            </h1>
+            <p className="text-lg leading-[1.55] text-[var(--gc-muted)]">{currentPath}</p>
+          </div>
+
+          <button
+            className="flex min-h-[60px] w-full items-center justify-center rounded-[18px] border border-[var(--gc-primary)] bg-[var(--gc-primary)] px-[18px] py-4 text-lg font-bold text-white shadow-[0_12px_28px_rgba(46,111,109,0.28)] transition hover:bg-[var(--gc-primary-dark)] active:scale-[0.985] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+            type="button"
+            onClick={() => navigate('/admin')}
+          >
+            חזרה לתרשים
+          </button>
+        </section>
+      </AppShell>
+    )
+  }
+
   return (
     <AppShell>
       {screen === 'home' ? (
@@ -139,205 +179,19 @@ function App() {
             >
               אני עוזר/ת למישהו עכשיו
             </button>
-            <button
-              className="flex min-h-[60px] w-full items-center justify-center rounded-[18px] border border-[rgba(46,111,109,0.35)] bg-white px-[18px] py-4 text-lg font-bold text-[var(--gc-primary)] transition hover:bg-[var(--gc-surface-soft)] active:scale-[0.985] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
-              type="button"
-              onClick={startProtocol}
-            >
-              תרגול או סקירה לפני מצב אמת
-            </button>
-          </div>
-        </section>
-      ) : (
-        <ProtocolRunner protocol={startup.protocol} onExit={() => setScreen('home')} />
+          <button
+            className="flex min-h-[60px] w-full items-center justify-center rounded-[18px] border border-[rgba(46,111,109,0.35)] bg-white px-[18px] py-4 text-lg font-bold text-[var(--gc-primary)] transition hover:bg-[var(--gc-surface-soft)] active:scale-[0.985] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+            type="button"
+            onClick={startProtocol}
+          >
+            תרגול או סקירה לפני מצב אמת
+          </button>
+        </div>
+      </section>
+    ) : (
+        <ProtocolRunner protocol={startup.protocol} mode="live" onExit={() => setScreen('home')} />
       )}
     </AppShell>
   )
 }
-
-type ProtocolRunnerProps = {
-  protocol: Protocol
-  onExit: () => void
-}
-
-function ProtocolRunner({ protocol, onExit }: ProtocolRunnerProps) {
-  const [history, setHistory] = useState<string[]>([])
-  const [currentNodeId, setCurrentNodeId] = useState(protocol.startNodeId)
-
-  const currentNode = protocol.nodes[currentNodeId]
-  const progress = getProtocolProgress(protocol, currentNodeId)
-  const isProgressComplete = progress.totalSegments > 0 && progress.filledSegments === progress.totalSegments
-
-  const restart = () => {
-    setHistory([])
-    setCurrentNodeId(protocol.startNodeId)
-  }
-
-  const goToNode = (nextNodeId: string) => {
-    setHistory((prev) => [...prev, currentNodeId])
-    setCurrentNodeId(nextNodeId)
-  }
-
-  return (
-    <section className="flex h-full min-h-0 w-full flex-col gap-6">
-      <div className="flex min-h-0 flex-1 flex-col gap-6">
-        <ProtocolToolbar
-          canGoBack={history.length > 0}
-          onBack={() => {
-            const previous = history.at(-1)
-            if (!previous) return
-            setHistory((prev) => prev.slice(0, -1))
-            setCurrentNodeId(previous)
-          }}
-          onHome={onExit}
-          onRestart={restart}
-        />
-
-        {!currentNode ? (
-          <div className="rounded-[18px] border border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] px-4 py-4 text-lg font-bold text-[var(--gc-critical)]">
-            חסר צומת פעיל בפרוטוקול.
-          </div>
-        ) : currentNode.type === 'question' ? (
-          <QuestionView node={currentNode} onPick={goToNode} />
-        ) : currentNode.type === 'action' ? (
-          <ActionView node={currentNode} onContinue={() => currentNode.nextNodeId && goToNode(currentNode.nextNodeId)} />
-        ) : (
-          <TerminalView node={currentNode} />
-        )}
-      </div>
-
-      {progress.totalSegments > 0 ? (
-        <div
-          aria-label="התקדמות בפרוטוקול"
-          aria-valuemin={0}
-          aria-valuemax={progress.totalSegments}
-          aria-valuenow={progress.filledSegments}
-          className="pt-6"
-          role="progressbar"
-        >
-          <div className="flex gap-1 rounded-full bg-white/75 p-2 shadow-[0_8px_24px_rgba(30,41,51,0.08)] backdrop-blur">
-            {Array.from({ length: progress.totalSegments }, (_, index) => (
-              <span
-                key={index}
-                className={`h-2 flex-1 rounded-full ${index < progress.filledSegments ? (isProgressComplete ? 'bg-emerald-500' : 'bg-[var(--gc-primary)]') : 'bg-[var(--gc-line)]'}`}
-              />
-            ))}
-          </div>
-        </div>
-      ) : null}
-    </section>
-  )
-}
-
-function QuestionView({ node, onPick }: { node: QuestionNode; onPick: (nextNodeId: string) => void }) {
-  return (
-    <div className="space-y-6">
-      <div className="space-y-4">
-        <h2 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">{node.title}</h2>
-        {node.body ? (
-          <p className="rounded-[14px] border border-[var(--gc-line)] bg-[var(--gc-surface-soft)] px-[14px] py-3 text-base leading-[1.45] text-[var(--gc-muted)]">
-            {node.body}
-          </p>
-        ) : null}
-      </div>
-      <div className="grid gap-3 pt-1">
-        {node.options.map((option) => (
-          <button
-            key={option.nextNodeId}
-            type="button"
-            onClick={() => onPick(option.nextNodeId)}
-            className="min-h-[60px] rounded-[18px] border border-[var(--gc-line)] bg-white px-[18px] py-4 text-center text-lg font-bold text-[var(--gc-text)] shadow-[0_6px_18px_rgba(30,41,51,0.04)] transition hover:border-[rgba(46,111,109,0.35)] active:scale-[0.985] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function ActionView({ node, onContinue }: { node: ActionNode; onContinue: () => void }) {
-  const sections = [
-    { label: 'עשו עכשיו', items: node.doThis, variant: 'primary' },
-    { label: 'אמרו', items: node.sayThis, variant: 'script' },
-    { label: 'שאלו', items: node.askThis, variant: 'default' },
-    { label: 'הימנעו', items: node.avoidThis, variant: 'warning' },
-  ] as const
-
-  return (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <h2 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">{node.title}</h2>
-        {node.body ? <p className="text-lg leading-[1.55] text-[var(--gc-muted)]">{node.body}</p> : null}
-      </div>
-      <div className="grid gap-3">
-        {sections
-          .filter(({ items }) => items && items.length > 0)
-          .map(({ label, items, variant }) => {
-            const isPrimary = variant === 'primary'
-            const isWarning = variant === 'warning'
-            const widgetClass = node.priority === 'critical' && isPrimary
-              ? 'border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] text-[var(--gc-text)]'
-              : isPrimary
-                ? 'border-[var(--gc-primary)] bg-[var(--gc-primary)] text-white'
-              : isWarning
-                ? 'border-[rgba(183,121,31,0.38)] bg-[var(--gc-warning-bg)] text-[var(--gc-text)]'
-                : node.priority === 'critical' && variant === 'default'
-                  ? 'border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] text-[var(--gc-text)]'
-                  : 'border-[var(--gc-line)] bg-white text-[var(--gc-text)]'
-            const labelClass = node.priority === 'critical' && isPrimary
-              ? 'text-[var(--gc-critical)]'
-              : isPrimary
-                ? 'text-white/80'
-              : isWarning
-                ? 'text-[var(--gc-warning)]'
-                : node.priority === 'critical' && variant === 'default'
-                  ? 'text-[var(--gc-critical)]'
-                  : 'text-[var(--gc-primary)]'
-
-            return (
-              <div key={label} className={`rounded-[18px] border px-4 py-4 shadow-[0_8px_22px_rgba(30,41,51,0.045)] ${widgetClass}`}>
-                <p className={`mb-2 text-[13px] font-bold ${labelClass}`}>{label}</p>
-                <ul className="space-y-3">
-                  {items!.map((item) => (
-                    <li key={item} className={variant === 'script' ? 'text-2xl font-bold leading-[1.35]' : 'text-[22px] font-bold leading-[1.34] tracking-[-0.01em]'}>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
-          })}
-        {node.actions?.length ? (
-          <div className="grid gap-3">
-            {node.actions.map((action) => (
-              <a key={action.href} className="grid min-h-[60px] place-items-center rounded-[18px] border border-[var(--gc-text)] bg-[var(--gc-text)] px-[18px] py-4 text-center text-lg font-bold text-white shadow-[0_12px_28px_rgba(30,41,51,0.18)] transition hover:bg-slate-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300" href={action.href}>
-                {action.label}
-              </a>
-            ))}
-          </div>
-        ) : null}
-      </div>
-      <div className="flex gap-3 pt-1">
-        {node.nextNodeId ? (
-          <button className="min-h-11 rounded-full bg-[var(--gc-primary)] px-4 text-sm font-bold text-white shadow-[0_8px_18px_rgba(46,111,109,0.2)] transition hover:bg-[var(--gc-primary-dark)]" type="button" onClick={onContinue}>
-            המשך/י
-          </button>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
-function TerminalView({ node }: { node: TerminalNode }) {
-  return (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <h2 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">{node.title}</h2>
-        {node.body ? <p className="text-lg leading-[1.55] text-[var(--gc-muted)]">{node.body}</p> : null}
-      </div>
-    </div>
-  )
-}
-
 export default App

@@ -2,6 +2,10 @@ import type { Protocol, ProtocolNode } from './types'
 
 const escapeMermaidLabel = (value: string) => value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
 
+type BuildMermaidOverviewOptions = {
+  getNodeHref?: (nodeId: string) => string | undefined
+}
+
 const buildNodeLine = (safeId: string, nodeId: string, node: ProtocolNode): string => {
   const label = escapeMermaidLabel(nodeId)
 
@@ -15,7 +19,7 @@ const buildNodeLine = (safeId: string, nodeId: string, node: ProtocolNode): stri
   }
 }
 
-export const buildMermaidOverview = (protocol: Protocol): string => {
+export const buildMermaidOverview = (protocol: Protocol, options: BuildMermaidOverviewOptions = {}): string => {
   const nodeIds = Object.keys(protocol.nodes)
   const safeIds = new Map(nodeIds.map((nodeId, index) => [nodeId, `n${index}`] as const))
   const lines = ['flowchart TD']
@@ -42,6 +46,15 @@ export const buildMermaidOverview = (protocol: Protocol): string => {
       if (nextSafeId) {
         lines.push(`  ${safeId} --> ${nextSafeId}`)
       }
+    }
+  }
+
+  if (typeof options.getNodeHref === 'function') {
+    for (const nodeId of nodeIds) {
+      const safeId = safeIds.get(nodeId) ?? nodeId
+      const href = options.getNodeHref(nodeId)
+      if (!href) continue
+      lines.push(`  click ${safeId} "${escapeMermaidLabel(href)}"`)
     }
   }
 
