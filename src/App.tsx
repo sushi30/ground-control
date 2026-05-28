@@ -179,8 +179,8 @@ function ProtocolRunner({ protocol, onExit }: ProtocolRunnerProps) {
   }
 
   return (
-    <section className="flex h-full w-full flex-col">
-      <div className="flex flex-1 flex-col gap-6">
+    <section className="flex h-full min-h-0 w-full flex-col gap-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-6">
         <ProtocolToolbar
           canGoBack={history.length > 0}
           onBack={() => {
