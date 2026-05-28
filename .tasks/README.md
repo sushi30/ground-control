@@ -23,6 +23,7 @@ Work in order for app behavior, but treat deployment as an early parallel track.
 5. `006-stakeholder-deployment.md` - deploy the first usable runner for stakeholder review.
 6. `004-reviewer-mode.md` - expose IDs, path, version, and validation state for reviewers.
 7. `005-review-polish-and-safety.md` - make the prototype more credible for professional feedback.
+8. `010-point-based-diagnosis-scoring.md` - replace linear flow with score-based diagnosis thresholds.
 
 ## ASAP Deployment Path
 
