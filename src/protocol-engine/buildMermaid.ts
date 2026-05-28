@@ -33,7 +33,7 @@ export const buildMermaidOverview = (protocol: Protocol): string => {
       for (const option of node.options) {
         const nextSafeId = safeIds.get(option.nextNodeId)
         if (!nextSafeId) continue
-        lines.push(`  ${safeId} --> ${nextSafeId}`)
+        lines.push(`  ${safeId} -- "${escapeMermaidLabel(option.label)}" --> ${nextSafeId}`)
       }
     }
 

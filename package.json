@@ -8,9 +8,7 @@
     "build": "tsc -b && vite build",
     "test": "vitest run",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "flowchart": "python3 scripts/protocol_to_mermaid.py --output flowchart.mmd",
-    "flowchart:watch": "python3 scripts/protocol_to_mermaid.py --watch"
+    "preview": "vite preview"
   },
   "dependencies": {
     "mermaid": "^11.12.1",
