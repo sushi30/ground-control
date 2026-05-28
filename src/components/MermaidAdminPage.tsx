@@ -13,8 +13,8 @@ const mermaidConfig = {
   startOnLoad: false,
   securityLevel: 'strict' as const,
   theme: 'base' as const,
+  htmlLabels: false,
   flowchart: {
-    htmlLabels: false,
     useMaxWidth: false,
     nodeSpacing: 28,
     rankSpacing: 36,
@@ -61,6 +61,14 @@ function MermaidAdminPage({ protocol, onExit }: MermaidAdminPageProps) {
       const viewBox = svgElement.getAttribute('viewBox')?.split(/\s+/).map(Number)
       const width = Number(svgElement.getAttribute('width')) || viewBox?.[2] || 1600
       const height = Number(svgElement.getAttribute('height')) || viewBox?.[3] || 900
+
+      const background = parsed.createElementNS('http://www.w3.org/2000/svg', 'rect')
+      background.setAttribute('x', '0')
+      background.setAttribute('y', '0')
+      background.setAttribute('width', String(width))
+      background.setAttribute('height', String(height))
+      background.setAttribute('fill', '#ffffff')
+      svgElement.insertBefore(background, svgElement.firstChild)
 
       const svgText = new XMLSerializer().serializeToString(svgElement)
       const canvas = document.createElement('canvas')
