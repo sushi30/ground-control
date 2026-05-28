@@ -18,14 +18,21 @@ type StartupState =
   | { protocol: null; error: string[] }
 
 const createStartupState = (): StartupState => {
-  const parsedProtocol = YAML.parse(sampleProtocolYaml) as unknown
-  const result = validateProtocol(parsedProtocol)
+  try {
+    const parsedProtocol = YAML.parse(sampleProtocolYaml) as unknown
+    const result = validateProtocol(parsedProtocol)
 
-  if (!result.valid) {
-    return { protocol: null, error: result.errors }
+    if (!result.valid) {
+      return { protocol: null, error: result.errors }
+    }
+
+    return { protocol: parsedProtocol as Protocol, error: null }
+  } catch (error: unknown) {
+    return {
+      protocol: null,
+      error: [error instanceof Error ? error.message : 'Failed to parse protocol YAML.'],
+    }
   }
-
-  return { protocol: parsedProtocol as Protocol, error: null }
 }
 
 function App() {
