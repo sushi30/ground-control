@@ -4,7 +4,7 @@ locale: he-IL
 startNodeId: safety-check
 
 nodes:
-# Immediate Danger Path
+  # Immediate Danger Path
   safety-check:
     type: question
     title: "האם קיימת סכנה מיידית?"
@@ -13,7 +13,7 @@ nodes:
       - label: "כן"
         nextNodeId: emergency-action
       - label: "לא"
-        nextNodeId: stressful-event
+        nextNodeId: heart-beating-fast
 
   emergency-action:
     type: terminal
@@ -29,7 +29,7 @@ nodes:
       - label: "לא"
         nextNodeId: shortness-of-breath
 
-# Psychosis Path
+  # Psychosis Path
   hallucinations:
     type: question
     title: "האם יש הזיות או מחשבות לא מציאותיות?"
@@ -64,7 +64,7 @@ nodes:
     priority: normal
     nextNodeId: monitor
 
-# Anxiety Path
+  # Anxiety Path
   shortness-of-breath:
     type: question
     title: "האם יש קוצר נשימה?"
@@ -92,13 +92,13 @@ nodes:
       - label: "לא"
         nextNodeId: monitor
 
-# Trauma Path
+  # Trauma Path
   stressful-event:
     type: question
     title: "האם היה אירוע מלחיץ?"
     options:
       - label: "כן"
-        nextNodeId: maase
+        nextNodeId: maase-commitment
       - label: "לא"
         nextNodeId: reduce-stimulation
 
@@ -109,8 +109,36 @@ nodes:
     priority: normal
     nextNodeId: monitor
 
-# Monitoring Path
+  maase-commitment:
+    type: action
+    title: "מ — מחויבות"
+    body: "תנו תחושת ביטחון ונוכחות יציבה. אמרו בקול רגוע: אני כאן איתך, אני לא עוזב/ת אותך."
+    priority: normal
+    nextNodeId: maase-action
+
+  maase-action:
+    type: action
+    title: "ע — עידוד לפעולה"
+    body: "עודדו פעולה קטנה ופשוטה שמחזירה תחושת שליטה. לדוגמה: קח/י את בקבוק המים, שב/י כאן לידי, בוא/י נזוז למקום שקט."
+    priority: normal
+    nextNodeId: maase-thinking
+
+  maase-thinking:
+    type: action
+    title: "ש — שאלות מחשבה קצרות"
+    body: "בזמן חרדה גבוהה, עדיף לשאול שאלות קצרות שמפעילות חשיבה ולא להציף ברגשות. לדוגמה: מי נמצא איתנו? איפה הטלפון שלך? מי עוד צריך לדעת שאנחנו בסדר?"
+    priority: normal
+    nextNodeId: maase-structure
+
+  maase-structure:
+    type: action
+    title: "ה — הבניית האירוע"
+    body: "סכמו בקצרה מה קרה, מה קורה עכשיו, ולמה כרגע בטוח יותר. לדוגמה: היה אירוע לא פשוט. עכשיו אנחנו ביחד, עברנו למקום בטוח, וכוחות העזרה בדרך או כבר כאן."
+    priority: normal
+    nextNodeId: monitor
+
+  # Monitoring Path
   monitor:
     type: terminal
     title: "המשך/י להשגיח"
-    body: "אם מופיעה סכנה מיידית, חזור/י לשלב החירום."
+    body: "הישאר/י עם האדם, בדוק/י אם יש החמרה, וחזור/י לשלב החירום אם מופיעה סכנה מיידית."

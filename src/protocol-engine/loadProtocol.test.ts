@@ -8,8 +8,8 @@ describe('loadProtocolFromYaml', () => {
     const protocol = loadProtocolFromYaml(yaml)
 
     expect(protocol.id).toBe('unknown-crisis-v1')
-    expect(protocol.startNodeId).toBe('immediate-danger')
-    expect(protocol.nodes['immediate-danger'].type).toBe('question')
+    expect(protocol.startNodeId).toBe('safety-check')
+    expect(protocol.nodes['safety-check'].type).toBe('question')
   })
 
   it('throws on invalid yaml protocol shape', () => {
