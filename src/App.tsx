@@ -3,6 +3,7 @@ import YAML from 'yaml'
 
 import AppShell from './components/AppShell'
 import MermaidAdminPage from './components/MermaidAdminPage'
+import { getProtocolProgress } from './protocol-engine/progress'
 import { validateProtocol } from './protocol-engine/validateProtocol'
 import type { ActionNode, Protocol, QuestionNode, TerminalNode } from './protocol-engine/types'
 import sampleProtocolYaml from './protocols/unknown-crisis.v1.yaml?raw'
@@ -163,6 +164,8 @@ function ProtocolRunner({ protocol, onExit }: ProtocolRunnerProps) {
   const [currentNodeId, setCurrentNodeId] = useState(protocol.startNodeId)
 
   const currentNode = protocol.nodes[currentNodeId]
+  const progress = getProtocolProgress(protocol, currentNodeId)
+  const isProgressComplete = progress.totalSegments > 0 && progress.filledSegments === progress.totalSegments
 
   const restart = () => {
     setHistory([])
@@ -175,50 +178,72 @@ function ProtocolRunner({ protocol, onExit }: ProtocolRunnerProps) {
   }
 
   return (
-    <section className="flex min-h-full w-full flex-col gap-6 pb-2">
-      <div className="flex min-h-9 items-center justify-between gap-3 text-sm font-semibold text-[var(--gc-muted)]">
-        <button
-          className="inline-flex min-h-9 items-center rounded-full px-0 py-2 text-sm font-semibold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)] focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200"
-          type="button"
-          onClick={onExit}
-        >
-          חזרה למסך הבית
-        </button>
-        <button
-          className="inline-flex min-h-9 items-center rounded-full px-0 py-2 text-sm font-semibold text-[var(--gc-primary)] transition hover:text-[var(--gc-primary-dark)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
-          type="button"
-          onClick={restart}
-        >
-          התחלה מחדש
-        </button>
+    <section className="flex h-full w-full flex-col">
+      <div className="flex flex-1 flex-col gap-6">
+        <div className="flex min-h-9 items-center justify-between gap-3 text-sm font-semibold text-[var(--gc-muted)]">
+          <button
+            className="inline-flex min-h-9 items-center rounded-full px-0 py-2 text-sm font-semibold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)] focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200"
+            type="button"
+            onClick={onExit}
+          >
+            חזרה למסך הבית
+          </button>
+          <button
+            className="inline-flex min-h-9 items-center rounded-full px-0 py-2 text-sm font-semibold text-[var(--gc-primary)] transition hover:text-[var(--gc-primary-dark)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+            type="button"
+            onClick={restart}
+          >
+            התחלה מחדש
+          </button>
+        </div>
+
+        {!currentNode ? (
+          <div className="rounded-[18px] border border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] px-4 py-4 text-lg font-bold text-[var(--gc-critical)]">
+            חסר צומת פעיל בפרוטוקול.
+          </div>
+        ) : currentNode.type === 'question' ? (
+          <QuestionView node={currentNode} onPick={goToNode} canGoBack={history.length > 0} onBack={() => {
+            const previous = history.at(-1)
+            if (!previous) return
+            setHistory((prev) => prev.slice(0, -1))
+            setCurrentNodeId(previous)
+          }} />
+        ) : currentNode.type === 'action' ? (
+          <ActionView node={currentNode} onContinue={() => currentNode.nextNodeId && goToNode(currentNode.nextNodeId)} canGoBack={history.length > 0} onBack={() => {
+            const previous = history.at(-1)
+            if (!previous) return
+            setHistory((prev) => prev.slice(0, -1))
+            setCurrentNodeId(previous)
+          }} />
+        ) : (
+          <TerminalView node={currentNode} onRestart={restart} canGoBack={history.length > 0} onBack={() => {
+            const previous = history.at(-1)
+            if (!previous) return
+            setHistory((prev) => prev.slice(0, -1))
+            setCurrentNodeId(previous)
+          }} />
+        )}
       </div>
 
-      {!currentNode ? (
-        <div className="rounded-[18px] border border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] px-4 py-4 text-lg font-bold text-[var(--gc-critical)]">
-          חסר צומת פעיל בפרוטוקול.
+      {progress.totalSegments > 0 ? (
+        <div
+          aria-label="התקדמות בפרוטוקול"
+          aria-valuemin={0}
+          aria-valuemax={progress.totalSegments}
+          aria-valuenow={progress.filledSegments}
+          className="pt-6"
+          role="progressbar"
+        >
+          <div className="flex gap-1 rounded-full bg-white/75 p-2 shadow-[0_8px_24px_rgba(30,41,51,0.08)] backdrop-blur">
+            {Array.from({ length: progress.totalSegments }, (_, index) => (
+              <span
+                key={index}
+                className={`h-2 flex-1 rounded-full ${index < progress.filledSegments ? (isProgressComplete ? 'bg-emerald-500' : 'bg-[var(--gc-primary)]') : 'bg-[var(--gc-line)]'}`}
+              />
+            ))}
+          </div>
         </div>
-      ) : currentNode.type === 'question' ? (
-        <QuestionView node={currentNode} onPick={goToNode} canGoBack={history.length > 0} onBack={() => {
-          const previous = history.at(-1)
-          if (!previous) return
-          setHistory((prev) => prev.slice(0, -1))
-          setCurrentNodeId(previous)
-        }} />
-      ) : currentNode.type === 'action' ? (
-        <ActionView node={currentNode} onContinue={() => currentNode.nextNodeId && goToNode(currentNode.nextNodeId)} canGoBack={history.length > 0} onBack={() => {
-          const previous = history.at(-1)
-          if (!previous) return
-          setHistory((prev) => prev.slice(0, -1))
-          setCurrentNodeId(previous)
-        }} />
-      ) : (
-        <TerminalView node={currentNode} onRestart={restart} canGoBack={history.length > 0} onBack={() => {
-          const previous = history.at(-1)
-          if (!previous) return
-          setHistory((prev) => prev.slice(0, -1))
-          setCurrentNodeId(previous)
-        }} />
-      )}
+      ) : null}
     </section>
   )
 }
