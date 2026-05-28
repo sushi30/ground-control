@@ -3,6 +3,7 @@ import YAML from 'yaml'
 
 import AppShell from './components/AppShell'
 import MermaidAdminPage from './components/MermaidAdminPage'
+import ProtocolToolbar from './components/ProtocolToolbar'
 import { getProtocolProgress } from './protocol-engine/progress'
 import { validateProtocol } from './protocol-engine/validateProtocol'
 import type { ActionNode, Protocol, QuestionNode, TerminalNode } from './protocol-engine/types'
@@ -180,48 +181,28 @@ function ProtocolRunner({ protocol, onExit }: ProtocolRunnerProps) {
   return (
     <section className="flex h-full w-full flex-col">
       <div className="flex flex-1 flex-col gap-6">
-        <div className="flex min-h-9 items-center justify-between gap-3 text-sm font-semibold text-[var(--gc-muted)]">
-          <button
-            className="inline-flex min-h-9 items-center rounded-full px-0 py-2 text-sm font-semibold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)] focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200"
-            type="button"
-            onClick={onExit}
-          >
-            חזרה למסך הבית
-          </button>
-          <button
-            className="inline-flex min-h-9 items-center rounded-full px-0 py-2 text-sm font-semibold text-[var(--gc-primary)] transition hover:text-[var(--gc-primary-dark)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
-            type="button"
-            onClick={restart}
-          >
-            התחלה מחדש
-          </button>
-        </div>
+        <ProtocolToolbar
+          canGoBack={history.length > 0}
+          onBack={() => {
+            const previous = history.at(-1)
+            if (!previous) return
+            setHistory((prev) => prev.slice(0, -1))
+            setCurrentNodeId(previous)
+          }}
+          onHome={onExit}
+          onRestart={restart}
+        />
 
         {!currentNode ? (
           <div className="rounded-[18px] border border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] px-4 py-4 text-lg font-bold text-[var(--gc-critical)]">
             חסר צומת פעיל בפרוטוקול.
           </div>
         ) : currentNode.type === 'question' ? (
-          <QuestionView node={currentNode} onPick={goToNode} canGoBack={history.length > 0} onBack={() => {
-            const previous = history.at(-1)
-            if (!previous) return
-            setHistory((prev) => prev.slice(0, -1))
-            setCurrentNodeId(previous)
-          }} />
+          <QuestionView node={currentNode} onPick={goToNode} />
         ) : currentNode.type === 'action' ? (
-          <ActionView node={currentNode} onContinue={() => currentNode.nextNodeId && goToNode(currentNode.nextNodeId)} canGoBack={history.length > 0} onBack={() => {
-            const previous = history.at(-1)
-            if (!previous) return
-            setHistory((prev) => prev.slice(0, -1))
-            setCurrentNodeId(previous)
-          }} />
+          <ActionView node={currentNode} onContinue={() => currentNode.nextNodeId && goToNode(currentNode.nextNodeId)} />
         ) : (
-          <TerminalView node={currentNode} onRestart={restart} canGoBack={history.length > 0} onBack={() => {
-            const previous = history.at(-1)
-            if (!previous) return
-            setHistory((prev) => prev.slice(0, -1))
-            setCurrentNodeId(previous)
-          }} />
+          <TerminalView node={currentNode} />
         )}
       </div>
 
@@ -248,7 +229,7 @@ function ProtocolRunner({ protocol, onExit }: ProtocolRunnerProps) {
   )
 }
 
-function QuestionView({ node, onPick, canGoBack, onBack }: { node: QuestionNode; onPick: (nextNodeId: string) => void; canGoBack: boolean; onBack: () => void }) {
+function QuestionView({ node, onPick }: { node: QuestionNode; onPick: (nextNodeId: string) => void }) {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
@@ -271,16 +252,11 @@ function QuestionView({ node, onPick, canGoBack, onBack }: { node: QuestionNode;
           </button>
         ))}
       </div>
-      {canGoBack ? (
-        <button className="min-h-11 rounded-full bg-[var(--gc-surface-soft)] px-4 text-sm font-bold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)]" type="button" onClick={onBack}>
-          חזרה
-        </button>
-      ) : null}
     </div>
   )
 }
 
-function ActionView({ node, onContinue, canGoBack, onBack }: { node: ActionNode; onContinue: () => void; canGoBack: boolean; onBack: () => void }) {
+function ActionView({ node, onContinue }: { node: ActionNode; onContinue: () => void }) {
   const sections = [
     { label: 'עשו עכשיו', items: node.doThis, variant: 'primary' },
     { label: 'אמרו', items: node.sayThis, variant: 'script' },
@@ -343,11 +319,6 @@ function ActionView({ node, onContinue, canGoBack, onBack }: { node: ActionNode;
         ) : null}
       </div>
       <div className="flex gap-3 pt-1">
-        {canGoBack ? (
-          <button className="min-h-11 rounded-full bg-[var(--gc-surface-soft)] px-4 text-sm font-bold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)]" type="button" onClick={onBack}>
-            חזרה
-          </button>
-        ) : null}
         {node.nextNodeId ? (
           <button className="min-h-11 rounded-full bg-[var(--gc-primary)] px-4 text-sm font-bold text-white shadow-[0_8px_18px_rgba(46,111,109,0.2)] transition hover:bg-[var(--gc-primary-dark)]" type="button" onClick={onContinue}>
             המשך/י
@@ -358,22 +329,12 @@ function ActionView({ node, onContinue, canGoBack, onBack }: { node: ActionNode;
   )
 }
 
-function TerminalView({ node, onRestart, canGoBack, onBack }: { node: TerminalNode; onRestart: () => void; canGoBack: boolean; onBack: () => void }) {
+function TerminalView({ node }: { node: TerminalNode }) {
   return (
     <div className="space-y-6">
       <div className="space-y-3">
         <h2 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">{node.title}</h2>
         {node.body ? <p className="text-lg leading-[1.55] text-[var(--gc-muted)]">{node.body}</p> : null}
-      </div>
-      <div className="flex gap-3 pt-1">
-        {canGoBack ? (
-          <button className="min-h-11 rounded-full bg-[var(--gc-surface-soft)] px-4 text-sm font-bold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)]" type="button" onClick={onBack}>
-            חזרה
-          </button>
-        ) : null}
-        <button className="min-h-11 rounded-full border border-[rgba(46,111,109,0.35)] bg-white px-4 text-sm font-bold text-[var(--gc-primary)] transition hover:bg-[var(--gc-surface-soft)]" type="button" onClick={onRestart}>
-          התחלה מחדש
-        </button>
       </div>
     </div>
   )
