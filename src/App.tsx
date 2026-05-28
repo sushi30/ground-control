@@ -121,10 +121,6 @@ function App() {
       {screen === 'home' ? (
         <section className="flex min-h-full w-full flex-col justify-between gap-8 pb-2">
           <div className="space-y-7 pt-16">
-            <div className="text-[15px] font-bold text-[var(--gc-primary)]">
-              מצב ליווי בעברית, מימין לשמאל
-            </div>
-
             <div className="space-y-4">
               <h1 className="text-[34px] font-bold leading-[1.12] tracking-[-0.018em] text-[var(--gc-text)]">
                 עוזרים לך להישאר רגוע/ה בזמן שמישהו צריך אותך.
