@@ -71,3 +71,9 @@ export default defineConfig([
   },
 ])
 ```
+
+
+```mermaid
+flowchart TD
+  n0 --> a
+```
