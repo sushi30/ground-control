@@ -63,7 +63,7 @@ function HomeIcon() {
 function BackIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24" className="h-5 w-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M15 18 9 12l6-6" />
+      <path d="M9 18 15 12l-6-6" />
     </svg>
   )
 }

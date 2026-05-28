@@ -101,6 +101,8 @@ storybook-static/
 # Temporary folders
 tmp/
 temp/
+.playwright/
+.playwright-cli/
 
 # Webpack
 .webpack/
