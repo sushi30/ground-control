@@ -14,12 +14,12 @@ function ProtocolToolbar({ canGoBack, onBack, onHome, onRestart }: ProtocolToolb
         <HomeIcon />
       </ToolbarButton>
 
-      <ToolbarButton label="חזרה לצעד הקודם" disabled={!canGoBack} onClick={onBack}>
-        <BackIcon />
-      </ToolbarButton>
-
       <ToolbarButton label="התחלה מחדש" onClick={onRestart}>
         <RestartIcon />
+      </ToolbarButton>
+
+      <ToolbarButton label="חזרה לצעד הקודם" disabled={!canGoBack} onClick={onBack}>
+        <BackIcon />
       </ToolbarButton>
     </div>
   )

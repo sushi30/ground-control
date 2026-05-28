@@ -122,9 +122,7 @@ function App() {
         <ProtocolRunner
           key={adminNodeId}
           protocol={startup.protocol}
-          mode="practice"
           initialNodeId={adminNodeId}
-          exitLabel="חזרה לתרשים"
           onExit={() => navigate('/admin')}
         />
       </AppShell>
@@ -189,7 +187,7 @@ function App() {
         </div>
       </section>
     ) : (
-        <ProtocolRunner protocol={startup.protocol} mode="live" onExit={() => setScreen('home')} />
+        <ProtocolRunner protocol={startup.protocol} onExit={() => setScreen('home')} />
       )}
     </AppShell>
   )

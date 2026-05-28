@@ -3,11 +3,9 @@ import type { QuestionNode } from '../protocol-engine/types'
 type QuestionNodeViewProps = {
   node: QuestionNode
   onPick: (nextNodeId: string) => void
-  canGoBack: boolean
-  onBack: () => void
 }
 
-function QuestionNodeView({ node, onPick, canGoBack, onBack }: QuestionNodeViewProps) {
+function QuestionNodeView({ node, onPick }: QuestionNodeViewProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
@@ -30,11 +28,6 @@ function QuestionNodeView({ node, onPick, canGoBack, onBack }: QuestionNodeViewP
           </button>
         ))}
       </div>
-      {canGoBack ? (
-        <button className="min-h-11 rounded-full bg-[var(--gc-surface-soft)] px-4 text-sm font-bold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)]" type="button" onClick={onBack}>
-          חזרה
-        </button>
-      ) : null}
     </div>
   )
 }

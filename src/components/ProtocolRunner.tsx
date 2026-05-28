@@ -1,26 +1,36 @@
 import { useState } from 'react'
 
 import ActionNodeView from './ActionNodeView'
+import ProtocolToolbar from './ProtocolToolbar'
 import QuestionNodeView from './QuestionNodeView'
 import TerminalNodeView from './TerminalNodeView'
 import type { Protocol } from '../protocol-engine/types'
+import { getProtocolProgress } from '../protocol-engine/progress'
 
 export type ProtocolMode = 'live' | 'practice'
 
 type ProtocolRunnerProps = {
   protocol: Protocol
-  mode: ProtocolMode
   onExit: () => void
-  exitLabel?: string
   initialNodeId?: string
 }
 
-function ProtocolRunner({ protocol, mode, onExit, exitLabel = 'חזרה למסך הבית', initialNodeId }: ProtocolRunnerProps) {
+function ProtocolRunner({ protocol, onExit, initialNodeId }: ProtocolRunnerProps) {
   const [history, setHistory] = useState<string[]>([])
   const [currentNodeId, setCurrentNodeId] = useState(initialNodeId ?? protocol.startNodeId)
 
   const currentNode = protocol.nodes[currentNodeId]
   const startNodeId = initialNodeId ?? protocol.startNodeId
+  const progress = getProtocolProgress(protocol, currentNodeId)
+  const isProgressComplete = progress.totalSegments > 0 && progress.filledSegments === progress.totalSegments
+
+  const goBack = () => {
+    const previous = history.at(-1)
+    if (!previous) return
+
+    setHistory((prev) => prev.slice(0, -1))
+    setCurrentNodeId(previous)
+  }
 
   const restart = () => {
     setHistory([])
@@ -34,73 +44,49 @@ function ProtocolRunner({ protocol, mode, onExit, exitLabel = 'חזרה למסך
 
   return (
     <section className="flex min-h-full w-full flex-col gap-6 pb-2">
-      <div className="flex min-h-9 items-center justify-between gap-3 text-sm font-semibold text-[var(--gc-muted)]">
-        <button
-          className="inline-flex min-h-9 items-center rounded-full px-0 py-2 text-sm font-semibold text-[var(--gc-muted)] transition hover:text-[var(--gc-text)] focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200"
-          type="button"
-          onClick={onExit}
-        >
-          {exitLabel}
-        </button>
-        <button
-          className="inline-flex min-h-9 items-center rounded-full px-0 py-2 text-sm font-semibold text-[var(--gc-primary)] transition hover:text-[var(--gc-primary-dark)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
-          type="button"
-          onClick={restart}
-        >
-          התחלה מחדש
-        </button>
-      </div>
+      <ProtocolToolbar canGoBack={history.length > 0} onBack={goBack} onHome={onExit} onRestart={restart} />
 
-      <div className="space-y-2">
-        <p className="text-[15px] font-bold text-[var(--gc-primary)]">
-          {mode === 'live' ? 'התחלת ליווי' : 'מצב תרגול'}
-        </p>
-        <h1 className="text-[30px] font-bold leading-[1.18] tracking-[-0.018em] text-[var(--gc-text)]">
-          {protocol.title}
-        </h1>
-      </div>
-
-      {!currentNode ? (
-        <div className="rounded-[18px] border border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] px-4 py-4 text-lg font-bold text-[var(--gc-critical)]">
-          חסר צומת פעיל בפרוטוקול.
+      <div className="flex flex-1 flex-col gap-6">
+        <div className="flex-1">
+          {!currentNode ? (
+            <div className="rounded-[18px] border border-[rgba(196,69,54,0.35)] bg-[var(--gc-critical-bg)] px-4 py-4 text-lg font-bold text-[var(--gc-critical)]">
+              חסר צומת פעיל בפרוטוקול.
+            </div>
+          ) : currentNode.type === 'question' ? (
+            <QuestionNodeView
+              node={currentNode}
+              onPick={goToNode}
+            />
+          ) : currentNode.type === 'action' ? (
+            <ActionNodeView node={currentNode} />
+          ) : (
+            <TerminalNodeView
+              node={currentNode}
+              onRestart={restart}
+            />
+          )}
         </div>
-      ) : currentNode.type === 'question' ? (
-        <QuestionNodeView
-          node={currentNode}
-          onPick={goToNode}
-          canGoBack={history.length > 0}
-          onBack={() => {
-            const previous = history.at(-1)
-            if (!previous) return
-            setHistory((prev) => prev.slice(0, -1))
-            setCurrentNodeId(previous)
-          }}
-        />
-      ) : currentNode.type === 'action' ? (
-        <ActionNodeView
-          node={currentNode}
-          onContinue={() => currentNode.nextNodeId && goToNode(currentNode.nextNodeId)}
-          canGoBack={history.length > 0}
-          onBack={() => {
-            const previous = history.at(-1)
-            if (!previous) return
-            setHistory((prev) => prev.slice(0, -1))
-            setCurrentNodeId(previous)
-          }}
-        />
-      ) : (
-        <TerminalNodeView
-          node={currentNode}
-          onRestart={restart}
-          canGoBack={history.length > 0}
-          onBack={() => {
-            const previous = history.at(-1)
-            if (!previous) return
-            setHistory((prev) => prev.slice(0, -1))
-            setCurrentNodeId(previous)
-          }}
-        />
-      )}
+
+        {progress.totalSegments > 0 ? (
+          <div
+            aria-label="התקדמות בפרוטוקול"
+            aria-valuemin={0}
+            aria-valuemax={progress.totalSegments}
+            aria-valuenow={progress.filledSegments}
+            className="mt-auto pt-6"
+            role="progressbar"
+          >
+            <div className="flex gap-1 rounded-full bg-white/75 p-2 shadow-[0_8px_24px_rgba(30,41,51,0.08)] backdrop-blur">
+              {Array.from({ length: progress.totalSegments }, (_, index) => (
+                <span
+                  key={index}
+                  className={`h-2 flex-1 rounded-full ${index < progress.filledSegments ? (isProgressComplete ? 'bg-emerald-500' : 'bg-[var(--gc-primary)]') : 'bg-[var(--gc-line)]'}`}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
     </section>
   )
 }
