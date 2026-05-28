@@ -2,9 +2,10 @@ import type { ActionNode } from '../protocol-engine/types'
 
 type ActionNodeViewProps = {
   node: ActionNode
+  onNext?: (nextNodeId: string) => void
 }
 
-function ActionNodeView({ node }: ActionNodeViewProps) {
+function ActionNodeView({ node, onNext }: ActionNodeViewProps) {
   const sections = [
     { label: 'עשו עכשיו', items: node.doThis, variant: 'primary' },
     { label: 'אמרו', items: node.sayThis, variant: 'script' },
@@ -64,6 +65,15 @@ function ActionNodeView({ node }: ActionNodeViewProps) {
               </a>
             ))}
           </div>
+        ) : null}
+        {node.nextNodeId && onNext ? (
+          <button
+            type="button"
+            onClick={() => onNext(node.nextNodeId!)}
+            className="grid min-h-[60px] place-items-center rounded-[18px] border border-[var(--gc-primary)] bg-[var(--gc-primary)] px-[18px] py-4 text-center text-lg font-bold text-white shadow-[0_12px_28px_rgba(46,111,109,0.18)] transition hover:bg-[color:var(--gc-primary-hover,#266663)] focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+          >
+            סיימתי, לשלב הבא
+          </button>
         ) : null}
       </div>
     </div>

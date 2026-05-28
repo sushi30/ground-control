@@ -58,7 +58,10 @@ function ProtocolRunner({ protocol, onExit, initialNodeId }: ProtocolRunnerProps
               onPick={goToNode}
             />
           ) : currentNode.type === 'action' ? (
-            <ActionNodeView node={currentNode} />
+            <ActionNodeView
+              node={currentNode}
+              onNext={goToNode}
+            />
           ) : (
             <TerminalNodeView
               node={currentNode}
